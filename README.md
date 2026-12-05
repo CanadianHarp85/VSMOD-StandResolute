@@ -40,3 +40,9 @@ All numbers can be changed in `VintagestoryData/ModConfig/standresolute.json`.
 Requires the .NET 10 SDK and Vintage Story 1.22 installed. Run `./build.ps1`; the zip lands in `dist/`.
 Set `VINTAGE_STORY` if the game is not at `%APPDATA%\Vintagestory`.
 `tools/` holds the Python scripts that generated the shapes, textures and entity file.
+
+## License and credits
+
+Idea and design by Gecko (CanadianHarp85). Built in whole or in part by Claude (Anthropic) and/or ChatGPT (OpenAI).
+Anyone may make new versions for newer Vintage Story releases without asking, as long as they credit
+Gecko for the idea and publicly state the mod was built by Claude and/or ChatGPT. See [LICENSE](LICENSE).

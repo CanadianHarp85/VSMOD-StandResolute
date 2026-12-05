@@ -2,11 +2,16 @@
   "type": "code",
   "modid": "standresolute",
   "name": "Stand Resolute",
-  "authors": ["Gecko"],
-  "description": "Resolute Storms, the opposite of temporal storms: golden skies, no rifts, and winged Valkoyev who hunt drifters. Bottle rifts with Enlightened Glass.",
+  "authors": [
+    "Gecko"
+  ],
+  "description": "Resolute Storms, the opposite of temporal storms: golden skies, no rifts, and winged Valkoyev who hunt drifters. Bottle rifts with Enlightened Glass. Idea by Gecko; built with Claude (AI).",
   "version": "1.0.0",
   "side": "Universal",
   "requiredOnClient": true,
   "requiredOnServer": true,
-  "dependencies": { "game": "1.22.0", "survival": "" }
+  "dependencies": {
+    "game": "1.22.0",
+    "survival": ""
+  }
 }
