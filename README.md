@@ -7,20 +7,20 @@ gold, rifts cannot open, and winged **Valkoyev** descend to hunt drifters.
 
 ## Resolute Storms
 
-- Come every 8 to 16 in-game days and last about 6 hours (never during a temporal storm).
+- Come every 20 to 40 in-game days and last 3 to 4 in-game hours (never during a temporal storm).
 - Warm golden sky and drifting light motes while active.
 - No new rifts can open anywhere.
 - Drifters killed during the storm keep only 15% of their temporal gear drops.
 - Valkoyev drop in around each player (up to 4 nearby), and leave upward when the storm ends.
-- Admin command: `/resolutestorm start [days]`, `/resolutestorm stop`, `/resolutestorm next`.
+- Admin command: `/resolutestorm start [days]` (default: a random 3 to 4 hours), `/resolutestorm stop`, `/resolutestorm next`.
 
 ## Valkoyev
 
 - A seraph 20% taller than a player, with white-and-gold wings, full meteoric iron plate
   (meteoric steel if the Meteoric Steel mod provides it), a meteoric spear and a Temporal Gear Amulet.
-- Switches between walking and hovering. Hovers above drifters while fighting them.
+- Switches between walking and hovering. Hovers above its prey while fighting.
 - Never attacks players unless attacked first.
-- Hunts drifters on sight: spear up close, a golden sonic blast at range.
+- Hunts drifters, bowtorns and shivers on sight: spear up close, a golden sonic blast at range.
 - Bears and wolves flee from them.
 - Drops: always 1 temporal gear; often Enlightened Glass; sometimes white cloth; sometimes a
   Glowing Brick (if Stability Spikes is installed); rarely a piece of its armor, spear or amulet.

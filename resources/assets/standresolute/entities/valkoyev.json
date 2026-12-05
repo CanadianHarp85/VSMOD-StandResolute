@@ -1262,7 +1262,9 @@
      {
       "code": "standresolute.sonicblast",
       "entityCodes": [
-       "drifter-*"
+       "drifter-*",
+       "bowtorn-*",
+       "shiver-*"
       ],
       "priority": 2.6,
       "slot": 0,
@@ -1280,7 +1282,9 @@
      {
       "code": "meleeattack",
       "entityCodes": [
-       "drifter-*"
+       "drifter-*",
+       "bowtorn-*",
+       "shiver-*"
       ],
       "priority": 3,
       "slot": 0,
@@ -1299,7 +1303,9 @@
      {
       "code": "seekentity",
       "entityCodes": [
-       "drifter-*"
+       "drifter-*",
+       "bowtorn-*",
+       "shiver-*"
       ],
       "priority": 2.0,
       "slot": 0,

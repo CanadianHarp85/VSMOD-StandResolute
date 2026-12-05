@@ -31,6 +31,14 @@ namespace StandResolute
 
         static readonly byte[] glow = new byte[] { 9, 3, 6 };
 
+        /// <summary>Drifters, bowtorns and shivers.</summary>
+        public static bool IsTemporalFoe(Entity e)
+        {
+            string p = e?.Code?.Path;
+            if (p == null || e.Code.Domain != "game") return false;
+            return p.StartsWith("drifter-") || p.StartsWith("bowtorn-") || p.StartsWith("shiver-");
+        }
+
         public EnumValkFlight FlightMode
         {
             get => (EnumValkFlight)WatchedAttributes.GetInt(FlightModeAttr, 0);
@@ -298,7 +306,7 @@ namespace StandResolute
         {
             var attacker = RecentAttacker();
             if (attacker != null && attacker.Pos.DistanceTo(Pos) < 40) return attacker;
-            return World.GetNearestEntity(Pos.XYZ, 32, 16, e => e.Alive && e.Code != null && e.Code.Path.StartsWith("drifter-"));
+            return World.GetNearestEntity(Pos.XYZ, 32, 16, e => e.Alive && IsTemporalFoe(e));
         }
 
         void Fly(float dt, EnumValkFlight mode, ResoluteConfig cfg)

@@ -4,9 +4,10 @@ namespace StandResolute
     {
         // --- Resolute Storms ---
         public bool StormsEnabled = true;
-        public float DaysBetweenStormsMin = 8f;
-        public float DaysBetweenStormsMax = 16f;
-        public float StormDurationDays = 0.25f;
+        public float StormIntervalDaysMin = 20f;
+        public float StormIntervalDaysMax = 40f;
+        public float StormHoursMin = 3f;
+        public float StormHoursMax = 4f;
         public float WarningDaysBefore = 0.35f;
 
         // --- Valkoyev spawning during storms ---

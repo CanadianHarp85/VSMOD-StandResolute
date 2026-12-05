@@ -22,6 +22,7 @@ namespace StandResolute
         [ProtoMember(4)] public double NextStormTotalDays = -1;
         [ProtoMember(5)] public bool WarningSent;
         [ProtoMember(6)] public int StormId;
+        [ProtoMember(7)] public int ScheduleVersion;
     }
 
     public class ResoluteStormSystem : ModSystem
@@ -71,6 +72,11 @@ namespace StandResolute
                     data = new ResoluteStormData();
                 }
                 data ??= new ResoluteStormData();
+                if (data.ScheduleVersion < 2)
+                {
+                    data.ScheduleVersion = 2;
+                    if (!data.Active) data.NextStormTotalDays = -1;
+                }
             };
             sapi.Event.GameWorldSave += () => sapi.WorldManager.SaveGame.StoreData("standresolute-stormdata", SerializerUtil.Serialize(data));
             sapi.Event.PlayerNowPlaying += plr => schannel.SendPacket(data, plr);
@@ -103,10 +109,11 @@ namespace StandResolute
                 .RequiresPrivilege(Privilege.controlserver)
                 .BeginSubCommand("start")
                     .WithDescription("Start a Resolute Storm now. Optional duration in days.")
-                    .WithArgs(parsers.OptionalDouble("days", Math.Max(0.01, StandResoluteMod.Config.StormDurationDays)))
+                    .WithArgs(parsers.OptionalDouble("days", -1))
                     .HandleWith(args =>
                     {
-                        StartStorm((double)args[0]);
+                        double d = (double)args[0];
+                        StartStorm(d > 0 ? d : RandomDurationDays());
                         return TextCommandResult.Success("Resolute Storm started.");
                     })
                 .EndSubCommand()
@@ -134,10 +141,19 @@ namespace StandResolute
         void ScheduleNext()
         {
             var cfg = StandResoluteMod.Config;
-            float min = Math.Max(0.5f, cfg.DaysBetweenStormsMin);
-            float max = Math.Max(min, cfg.DaysBetweenStormsMax);
+            float min = Math.Max(0.5f, cfg.StormIntervalDaysMin);
+            float max = Math.Max(min, cfg.StormIntervalDaysMax);
             data.NextStormTotalDays = sapi.World.Calendar.TotalDays + min + sapi.World.Rand.NextDouble() * (max - min);
             data.WarningSent = false;
+        }
+
+        double RandomDurationDays()
+        {
+            var cfg = StandResoluteMod.Config;
+            float min = Math.Max(0.1f, cfg.StormHoursMin);
+            float max = Math.Max(min, cfg.StormHoursMax);
+            double hours = min + sapi.World.Rand.NextDouble() * (max - min);
+            return hours / Math.Max(1f, sapi.World.Calendar.HoursPerDay);
         }
 
         bool TemporalStormActive()
@@ -186,7 +202,7 @@ namespace StandResolute
                     data.NextStormTotalDays = now + 0.5; // never overlap a temporal storm
                     return;
                 }
-                StartStorm(cfg.StormDurationDays);
+                StartStorm(RandomDurationDays());
             }
         }
 

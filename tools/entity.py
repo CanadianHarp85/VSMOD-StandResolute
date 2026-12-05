@@ -1,5 +1,5 @@
 import json5, json, os, copy
-R = os.path.expanduser("~/sr/resources/assets/standresolute")
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "resources/assets/standresolute")
 pb = json5.load(open("/mnt/user-data/uploads/Vintagestory/assets/survival/entities/humanoid/playerbot.json"))
 
 parts = copy.deepcopy(pb["attributes"]["skinnableParts"])
@@ -18,7 +18,7 @@ anims = [a for a in anims if a["code"] not in ("glide",)]
 anims.append({"code": "hover", "animation": "hover", "blendMode": "Add"})
 anims.append({"code": "rage", "animation": "rage", "animationSpeed": 1.6, "blendMode": "Average"})
 
-drift = ["drifter-*"]
+drift = ["drifter-*", "bowtorn-*", "shiver-*"]
 tasks = [
     {"code": "standresolute.sonicblast", "entityCodes": drift, "priority": 2.6, "slot": 0,
      "mincooldown": 2500, "maxcooldown": 5000, "damage": 7, "damageTier": 3, "minRange": 3.5, "maxRange": 18,
