@@ -1,0 +1,23 @@
+{
+	"code": "creature-valkoyev",
+	"class": "ItemCreature",
+	"maxstacksize": 64,
+	"shape": { "base": "standresolute:item/valkfeather" },
+	"creativeinventory": { "general": ["*"], "creatures": ["*"], "almostmods": ["*"] },
+	"guiTransform": {
+		"translation": { "x": 0, "y": 0, "z": 0 },
+		"rotation": { "x": -10, "y": 90, "z": -30 },
+		"origin": { "x": 0.5, "y": 0.4, "z": 0.5 },
+		"scale": 1.6
+	},
+	"tpHandTransform": {
+		"translation": { "x": -0.8, "y": -0.1, "z": -0.6 },
+		"rotation": { "x": 0, "y": 0, "z": 0 },
+		"scale": 0.6
+	},
+	"groundTransform": {
+		"origin": { "x": 0.5, "y": 0, "z": 0.5 },
+		"rotation": { "x": 90, "y": 0, "z": 0 },
+		"scale": 2
+	}
+}

@@ -1,0 +1,38 @@
+{
+	"code": "enlightenedbottle",
+	"class": "ItemRiftBottle",
+	"variantgroups": [ { "code": "state", "states": ["empty", "rift"] } ],
+	"shapeByType": {
+		"*-empty": { "base": "standresolute:item/enlightenedbottle-empty" },
+		"*-rift": { "base": "standresolute:item/enlightenedbottle-rift" }
+	},
+	"maxstacksizeByType": { "*-empty": 16, "*-rift": 1 },
+	"lightHsv": [9, 4, 5],
+	"creativeinventory": { "general": ["*"], "items": ["*"], "almostmods": ["*"] },
+	"renderAlphaTest": 0.05,
+	"materialDensity": 600,
+	"guiTransform": {
+		"translation": { "x": 0, "y": 2, "z": 0 },
+		"rotation": { "x": -22, "y": -45, "z": 0 },
+		"origin": { "x": 0.5, "y": 0.35, "z": 0.5 },
+		"scale": 2.6
+	},
+	"fpHandTransform": {
+		"translation": { "x": 0, "y": 0.1, "z": 0 },
+		"rotation": { "x": 0, "y": -30, "z": 0 },
+		"origin": { "x": 0.5, "y": 0.3, "z": 0.5 },
+		"scale": 1.8
+	},
+	"tpHandTransform": {
+		"translation": { "x": -0.75, "y": -0.2, "z": -0.6 },
+		"rotation": { "x": 0, "y": 0, "z": 0 },
+		"origin": { "x": 0.5, "y": 0.1, "z": 0.5 },
+		"scale": 0.7
+	},
+	"groundTransform": {
+		"translation": { "x": 0, "y": 0, "z": 0 },
+		"rotation": { "x": 0, "y": 0, "z": 0 },
+		"origin": { "x": 0.5, "y": 0, "z": 0.5 },
+		"scale": 2.5
+	}
+}

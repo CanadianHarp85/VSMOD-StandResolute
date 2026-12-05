@@ -1,0 +1,18 @@
+{
+	"game:tabname-almostmods": "AlmostMods",
+	"item-creature-valkoyev": "Valkoyev",
+	"itemdesc-creature-valkoyev": "A winged guardian clad in meteoric plate. Peaceful unless attacked; hunts drifters on sight.",
+	"block-enlightenedglass": "Enlightened Glass",
+	"blockdesc-enlightenedglass": "Warm, golden glass that gives off a soft yellow light. Craft it into an Enlightened Bottle.",
+	"item-enlightenedbottle-empty": "Enlightened Bottle",
+	"itemdesc-enlightenedbottle-empty": "Stand close to a rift and use the bottle to seal the rift inside.",
+	"item-enlightenedbottle-rift": "Bottled Rift",
+	"itemdesc-enlightenedbottle-rift": "A rift, sealed in golden glass. Use it on a block to release the rift there. An empty bottle can take it back any time.",
+	"info-riftsize": "Rift size: {0:0.#}",
+	"heldhelp-bottlerift": "Bottle a nearby rift",
+	"heldhelp-releaserift": "Release the rift here",
+	"ingameerror-norift": "No rift close enough to bottle",
+	"storm-approaching": "The air grows still and warm. A Resolute Storm is approaching.",
+	"storm-begins": "A Resolute Storm has begun. Golden light fills the sky, rifts cannot open, and the Valkoyev descend.",
+	"storm-ends": "The Resolute Storm fades. The Valkoyev return to the sky."
+}

@@ -1,0 +1,11 @@
+[
+	{
+		"ingredientPattern": "G",
+		"width": 1,
+		"height": 1,
+		"ingredients": {
+			"G": { "type": "block", "code": "standresolute:enlightenedglass" }
+		},
+		"output": { "type": "item", "code": "standresolute:enlightenedbottle-empty", "quantity": 1 }
+	}
+]

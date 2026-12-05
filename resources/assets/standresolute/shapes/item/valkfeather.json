@@ -1,0 +1,147 @@
+{
+ "textureWidth": 16,
+ "textureHeight": 16,
+ "textures": {
+  "feather": "standresolute:item/valkfeather"
+ },
+ "elements": [
+  {
+   "name": "Vane",
+   "from": [
+    7.75,
+    0,
+    4
+   ],
+   "to": [
+    8.25,
+    14,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#feather",
+     "uv": [
+      0,
+      0,
+      8,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#feather",
+     "uv": [
+      0,
+      0,
+      8,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#feather",
+     "uv": [
+      0,
+      0,
+      8,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#feather",
+     "uv": [
+      0,
+      0,
+      8,
+      14
+     ]
+    },
+    "up": {
+     "texture": "#feather",
+     "uv": [
+      0,
+      0,
+      8,
+      14
+     ]
+    },
+    "down": {
+     "texture": "#feather",
+     "uv": [
+      0,
+      0,
+      8,
+      14
+     ]
+    }
+   }
+  },
+  {
+   "name": "Quill",
+   "from": [
+    7.6,
+    -3,
+    7.6
+   ],
+   "to": [
+    8.4,
+    1,
+    8.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#feather",
+     "uv": [
+      9,
+      0,
+      10,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#feather",
+     "uv": [
+      9,
+      0,
+      10,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#feather",
+     "uv": [
+      9,
+      0,
+      10,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#feather",
+     "uv": [
+      9,
+      0,
+      10,
+      4
+     ]
+    },
+    "up": {
+     "texture": "#feather",
+     "uv": [
+      9,
+      0,
+      10,
+      4
+     ]
+    },
+    "down": {
+     "texture": "#feather",
+     "uv": [
+      9,
+      0,
+      10,
+      4
+     ]
+    }
+   }
+  }
+ ]
+}

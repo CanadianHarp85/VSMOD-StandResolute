@@ -1,0 +1,622 @@
+{
+ "textureWidth": 32,
+ "textureHeight": 32,
+ "textures": {
+  "wing": "standresolute:entity/valkoyev-wing"
+ },
+ "elements": [
+  {
+   "name": "WingRootL",
+   "from": [
+    0.4,
+    -0.5,
+    0.5
+   ],
+   "to": [
+    1.4,
+    1.5,
+    2.0
+   ],
+   "stepParentName": "UpperBackAttachment",
+   "rotationOrigin": [
+    0.9,
+    0.5,
+    0.5
+   ],
+   "rotationX": 70,
+   "rotationY": 10,
+   "faces": {
+    "north": {
+     "texture": "#wing",
+     "uv": [
+      24,
+      4,
+      28,
+      8
+     ]
+    },
+    "east": {
+     "texture": "#wing",
+     "uv": [
+      24,
+      4,
+      28,
+      8
+     ]
+    },
+    "south": {
+     "texture": "#wing",
+     "uv": [
+      24,
+      4,
+      28,
+      8
+     ]
+    },
+    "west": {
+     "texture": "#wing",
+     "uv": [
+      24,
+      4,
+      28,
+      8
+     ]
+    },
+    "up": {
+     "texture": "#wing",
+     "uv": [
+      24,
+      4,
+      28,
+      8
+     ]
+    },
+    "down": {
+     "texture": "#wing",
+     "uv": [
+      24,
+      4,
+      28,
+      8
+     ]
+    }
+   },
+   "children": [
+    {
+     "name": "BoneL",
+     "from": [
+      0,
+      0.5,
+      1.5
+     ],
+     "to": [
+      1,
+      1.6,
+      11
+     ],
+     "faces": {
+      "north": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        0,
+        32,
+        2
+       ]
+      },
+      "east": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        0,
+        32,
+        2
+       ]
+      },
+      "south": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        0,
+        32,
+        2
+       ]
+      },
+      "west": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        0,
+        32,
+        2
+       ]
+      },
+      "up": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        0,
+        32,
+        2
+       ]
+      },
+      "down": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        0,
+        32,
+        2
+       ]
+      }
+     }
+    },
+    {
+     "name": "FeathersL",
+     "from": [
+      0.25,
+      -6,
+      1.5
+     ],
+     "to": [
+      0.75,
+      0.6,
+      12
+     ],
+     "faces": {
+      "north": {
+       "texture": "#wing",
+       "uv": [
+        0,
+        0,
+        16,
+        16
+       ]
+      },
+      "east": {
+       "texture": "#wing",
+       "uv": [
+        0,
+        0,
+        16,
+        16
+       ]
+      },
+      "south": {
+       "texture": "#wing",
+       "uv": [
+        0,
+        0,
+        16,
+        16
+       ]
+      },
+      "west": {
+       "texture": "#wing",
+       "uv": [
+        0,
+        0,
+        16,
+        16
+       ]
+      },
+      "up": {
+       "texture": "#wing",
+       "uv": [
+        0,
+        0,
+        16,
+        16
+       ]
+      },
+      "down": {
+       "texture": "#wing",
+       "uv": [
+        0,
+        0,
+        16,
+        16
+       ]
+      }
+     }
+    },
+    {
+     "name": "TipL",
+     "from": [
+      0.25,
+      -3,
+      11
+     ],
+     "to": [
+      0.75,
+      1.2,
+      14
+     ],
+     "faces": {
+      "north": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        4,
+        24,
+        12
+       ]
+      },
+      "east": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        4,
+        24,
+        12
+       ]
+      },
+      "south": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        4,
+        24,
+        12
+       ]
+      },
+      "west": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        4,
+        24,
+        12
+       ]
+      },
+      "up": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        4,
+        24,
+        12
+       ]
+      },
+      "down": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        4,
+        24,
+        12
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "WingRootR",
+   "from": [
+    0.4,
+    -0.5,
+    -2.0
+   ],
+   "to": [
+    1.4,
+    1.5,
+    -0.5
+   ],
+   "stepParentName": "UpperBackAttachment",
+   "rotationOrigin": [
+    0.9,
+    0.5,
+    -0.5
+   ],
+   "rotationX": -70,
+   "rotationY": -10,
+   "faces": {
+    "north": {
+     "texture": "#wing",
+     "uv": [
+      24,
+      4,
+      28,
+      8
+     ]
+    },
+    "east": {
+     "texture": "#wing",
+     "uv": [
+      24,
+      4,
+      28,
+      8
+     ]
+    },
+    "south": {
+     "texture": "#wing",
+     "uv": [
+      24,
+      4,
+      28,
+      8
+     ]
+    },
+    "west": {
+     "texture": "#wing",
+     "uv": [
+      24,
+      4,
+      28,
+      8
+     ]
+    },
+    "up": {
+     "texture": "#wing",
+     "uv": [
+      24,
+      4,
+      28,
+      8
+     ]
+    },
+    "down": {
+     "texture": "#wing",
+     "uv": [
+      24,
+      4,
+      28,
+      8
+     ]
+    }
+   },
+   "children": [
+    {
+     "name": "BoneR",
+     "from": [
+      0,
+      0.5,
+      -9.5
+     ],
+     "to": [
+      1,
+      1.6,
+      0
+     ],
+     "faces": {
+      "north": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        0,
+        32,
+        2
+       ]
+      },
+      "east": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        0,
+        32,
+        2
+       ]
+      },
+      "south": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        0,
+        32,
+        2
+       ]
+      },
+      "west": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        0,
+        32,
+        2
+       ]
+      },
+      "up": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        0,
+        32,
+        2
+       ]
+      },
+      "down": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        0,
+        32,
+        2
+       ]
+      }
+     }
+    },
+    {
+     "name": "FeathersR",
+     "from": [
+      0.25,
+      -6,
+      -10.5
+     ],
+     "to": [
+      0.75,
+      0.6,
+      0
+     ],
+     "faces": {
+      "north": {
+       "texture": "#wing",
+       "uv": [
+        0,
+        0,
+        16,
+        16
+       ]
+      },
+      "east": {
+       "texture": "#wing",
+       "uv": [
+        0,
+        0,
+        16,
+        16
+       ]
+      },
+      "south": {
+       "texture": "#wing",
+       "uv": [
+        0,
+        0,
+        16,
+        16
+       ]
+      },
+      "west": {
+       "texture": "#wing",
+       "uv": [
+        0,
+        0,
+        16,
+        16
+       ]
+      },
+      "up": {
+       "texture": "#wing",
+       "uv": [
+        0,
+        0,
+        16,
+        16
+       ]
+      },
+      "down": {
+       "texture": "#wing",
+       "uv": [
+        0,
+        0,
+        16,
+        16
+       ]
+      }
+     }
+    },
+    {
+     "name": "TipR",
+     "from": [
+      0.25,
+      -3,
+      -12.5
+     ],
+     "to": [
+      0.75,
+      1.2,
+      -9.5
+     ],
+     "faces": {
+      "north": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        4,
+        24,
+        12
+       ]
+      },
+      "east": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        4,
+        24,
+        12
+       ]
+      },
+      "south": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        4,
+        24,
+        12
+       ]
+      },
+      "west": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        4,
+        24,
+        12
+       ]
+      },
+      "up": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        4,
+        24,
+        12
+       ]
+      },
+      "down": {
+       "texture": "#wing",
+       "uv": [
+        16,
+        4,
+        24,
+        12
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "animations": [
+  {
+   "name": "Hover",
+   "code": "hover",
+   "quantityframes": 30,
+   "onActivityStopped": "EaseOut",
+   "onAnimationEnd": "Repeat",
+   "keyframes": [
+    {
+     "frame": 0,
+     "elements": {
+      "WingRootL": {
+       "rotationX": -105,
+       "rotationY": 8,
+       "rotationZ": 0
+      },
+      "WingRootR": {
+       "rotationX": 105,
+       "rotationY": -8,
+       "rotationZ": 0
+      }
+     }
+    },
+    {
+     "frame": 15,
+     "elements": {
+      "WingRootL": {
+       "rotationX": -55,
+       "rotationY": 2,
+       "rotationZ": 0
+      },
+      "WingRootR": {
+       "rotationX": 55,
+       "rotationY": -2,
+       "rotationZ": 0
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
