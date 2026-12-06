@@ -1,0 +1,55 @@
+{
+  "code": "creature-sanzurift",
+  "class": "ItemCreature",
+  "maxstacksize": 64,
+  "shape": {
+    "base": "standresolute:item/enlightenedbottle-rift"
+  },
+  "textures": {
+    "rift": {
+      "base": "standresolute:item/sanzuswirl"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "creatures": [
+      "*"
+    ],
+    "almostmods": [
+      "*"
+    ]
+  },
+  "lightHsv": [
+    9,
+    2,
+    8
+  ],
+  "guiTransform": {
+    "translation": {
+      "x": 0,
+      "y": 2,
+      "z": 0
+    },
+    "rotation": {
+      "x": -22,
+      "y": -45,
+      "z": 0
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0.35,
+      "z": 0.5
+    },
+    "scale": 2.6
+  },
+  "groundTransform": {
+    "origin": {
+      "x": 0.5,
+      "y": 0,
+      "z": 0.5
+    },
+    "scale": 2.5
+  }
+}

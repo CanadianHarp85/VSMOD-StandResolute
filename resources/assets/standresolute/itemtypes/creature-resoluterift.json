@@ -1,19 +1,55 @@
 {
-	"code": "creature-resoluterift",
-	"class": "ItemCreature",
-	"maxstacksize": 64,
-	"shape": { "base": "standresolute:item/enlightenedbottle-rift" },
-	"textures": { "rift": { "base": "standresolute:item/resoluteswirl" } },
-	"creativeinventory": { "general": ["*"], "creatures": ["*"], "almostmods": ["*"] },
-	"lightHsv": [9, 4, 8],
-	"guiTransform": {
-		"translation": { "x": 0, "y": 2, "z": 0 },
-		"rotation": { "x": -22, "y": -45, "z": 0 },
-		"origin": { "x": 0.5, "y": 0.35, "z": 0.5 },
-		"scale": 2.6
-	},
-	"groundTransform": {
-		"origin": { "x": 0.5, "y": 0, "z": 0.5 },
-		"scale": 2.5
-	}
+  "code": "creature-resoluterift",
+  "class": "ItemCreature",
+  "maxstacksize": 64,
+  "shape": {
+    "base": "standresolute:item/enlightenedbottle-rift"
+  },
+  "textures": {
+    "rift": {
+      "base": "standresolute:item/resoluteswirl"
+    }
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "creatures": [
+      "*"
+    ],
+    "almostmods": [
+      "*"
+    ]
+  },
+  "lightHsv": [
+    20,
+    5,
+    8
+  ],
+  "guiTransform": {
+    "translation": {
+      "x": 0,
+      "y": 2,
+      "z": 0
+    },
+    "rotation": {
+      "x": -22,
+      "y": -45,
+      "z": 0
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0.35,
+      "z": 0.5
+    },
+    "scale": 2.6
+  },
+  "groundTransform": {
+    "origin": {
+      "x": 0.5,
+      "y": 0,
+      "z": 0.5
+    },
+    "scale": 2.5
+  }
 }

@@ -13,7 +13,7 @@ using Vintagestory.GameContent;
 namespace StandResolute
 {
     /// <summary>
-    /// Resolute Rifts: golden portals that open near players during Resolute Storms.
+    /// Resolute Rifts: blue portals that open near players during Resolute Storms.
     /// Near one, temporal stability climbs, the stability gear slowly turns golden, the sky turns
     /// gold, animals stop and stare, hostile animals forget the player and wander off, and animals
     /// that can breed get ready to. An Unstable Beacon (Stability Spikes) closes them.
@@ -21,6 +21,7 @@ namespace StandResolute
     public class ResoluteRiftSystem : ModSystem
     {
         public static readonly AssetLocation RiftCode = new AssetLocation("standresolute", "resoluterift");
+        public static readonly AssetLocation SanzuCode = new AssetLocation("standresolute", "sanzurift");
         /// <summary>0..1: how golden the player's stability gear is.</summary>
         public const string GoldenAttr = "standresolute-golden";
         /// <summary>0..1: how close the player is to a Resolute Rift (drives the golden sky).</summary>
@@ -74,7 +75,7 @@ namespace StandResolute
             var rifts = new HashSet<EntityResoluteRift>();
             foreach (var plr in players)
             {
-                foreach (var e in sapi.World.GetEntitiesAround(plr.Entity.Pos.XYZ, 96, 64, e => e is EntityResoluteRift && e.Alive))
+                foreach (var e in sapi.World.GetEntitiesAround(plr.Entity.Pos.XYZ, 96, 64, e => e is EntityResoluteRift rr && rr.Alive && !rr.IsSanzu))
                     rifts.Add((EntityResoluteRift)e);
             }
 
@@ -134,9 +135,9 @@ namespace StandResolute
             }
         }
 
-        public EntityResoluteRift Spawn(Vec3d pos, int dimension, int stormId, float size)
+        public EntityResoluteRift Spawn(Vec3d pos, int dimension, int stormId, float size, bool sanzu = false)
         {
-            var type = sapi.World.GetEntityType(RiftCode);
+            var type = sapi.World.GetEntityType(sanzu ? SanzuCode : RiftCode);
             if (type == null) return null;
             var e = sapi.World.ClassRegistry.CreateEntity(type) as EntityResoluteRift;
             if (e == null) return null;
@@ -145,7 +146,7 @@ namespace StandResolute
             e.WatchedAttributes.SetInt(ResoluteStormSystem.StormIdAttr, stormId);
             e.RiftSize = size;
             sapi.World.SpawnEntity(e);
-            EntityResoluteRift.Burst(sapi.World, e.Pos.XYZ);
+            EntityResoluteRift.Burst(sapi.World, e.Pos.XYZ, sanzu);
             sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-active"), e.Pos.X, e.Pos.Y, e.Pos.Z, null, false, 48, 1f);
             sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/deepbell"), e.Pos.X, e.Pos.Y, e.Pos.Z, null, false, 48, 0.5f);
             return e;
@@ -154,7 +155,7 @@ namespace StandResolute
         public void Close(EntityResoluteRift rift)
         {
             if (rift == null || !rift.Alive) return;
-            EntityResoluteRift.Burst(sapi.World, rift.Pos.XYZ);
+            EntityResoluteRift.Burst(sapi.World, rift.Pos.XYZ, rift.IsSanzu);
             sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-breakdimension"), rift.Pos.X, rift.Pos.Y, rift.Pos.Z, null, false, 48, 1f);
             rift.Die(EnumDespawnReason.Expire);
         }

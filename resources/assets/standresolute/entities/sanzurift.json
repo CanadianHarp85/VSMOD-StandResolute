@@ -1,0 +1,23 @@
+{
+  "code": "sanzurift",
+  "class": "EntityResoluteRift",
+  "hitboxSize": {
+    "x": 2.4,
+    "y": 3.2
+  },
+  "eyeHeight": 1.6,
+  "attributes": {},
+  "client": {
+    "renderer": "Shape",
+    "size": 1,
+    "glowLevel": 255,
+    "shape": {
+      "base": "standresolute:entity/sanzurift"
+    },
+    "behaviors": []
+  },
+  "server": {
+    "behaviors": []
+  },
+  "sounds": {}
+}

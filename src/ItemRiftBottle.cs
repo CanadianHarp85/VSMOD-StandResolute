@@ -20,6 +20,7 @@ namespace StandResolute
     {
         bool IsFilled => Variant["state"] != "empty";
         bool IsResolute => Variant["state"] == "resolute";
+        bool IsSanzu => Variant["state"] == "sanzu";
 
         public override void OnHeldInteractStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handling)
         {
@@ -30,6 +31,10 @@ namespace StandResolute
             if (IsFilled)
             {
                 if (blockSel == null) return;
+                // RetroTale owns installation; do not release a Sanzu Rift onto its platform.
+                var clicked = byEntity.World.BlockAccessor.GetBlock(blockSel.Position)?.Code;
+                if (IsSanzu && clicked?.Domain == "retrotale" && clicked.Path.StartsWith("dynamictransplanar", StringComparison.Ordinal)) return;
+                if (!byEntity.World.Claims.TryAccess(plr, blockSel.Position.AddCopy(blockSel.Face), EnumBlockAccessFlags.BuildOrBreak)) return;
                 if (!byEntity.World.Claims.TryAccess(plr, blockSel.Position, EnumBlockAccessFlags.BuildOrBreak)) return;
                 handling = EnumHandHandling.PreventDefault;
                 if (api.Side == EnumAppSide.Server) Release(slot, plr as IServerPlayer, blockSel);
@@ -88,11 +93,12 @@ namespace StandResolute
         void CaptureResolute(ItemSlot slot, IServerPlayer plr, EntityResoluteRift rift)
         {
             var world = api.World;
-            var filledItem = world.GetItem(CodeWithVariant("state", "resolute"));
+            var filledItem = world.GetItem(CodeWithVariant("state", rift.IsSanzu ? "sanzu" : "resolute"));
             if (filledItem == null) return;
             var filled = new ItemStack(filledItem);
             filled.Attributes.SetFloat("riftSize", rift.RiftSize);
             var at = rift.Pos.XYZ.Add(0, 1.6, 0);
+            if (!world.Claims.TryAccess(plr, rift.Pos.AsBlockPos, EnumBlockAccessFlags.BuildOrBreak)) return;
             rift.Die(EnumDespawnReason.Expire);
             GiveFilled(slot, plr, filled);
             world.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-breakdimension"), at.X, at.Y, at.Z, null, false, 32, 1f);
@@ -102,12 +108,11 @@ namespace StandResolute
         void Capture(ItemSlot slot, IServerPlayer plr, ModSystemRifts rifts, Rift rift)
         {
             var world = api.World;
+            var filledItem = world.GetItem(CodeWithVariant("state", "rift"));
+            if (filledItem == null) return;
             rifts.riftsById.Remove(rift.RiftId);
             api.ModLoader.GetModSystem<RiftBottleSystem>()?.Forget(rift.RiftId);
             rifts.BroadCastRifts();
-
-            var filledItem = world.GetItem(CodeWithVariant("state", "rift"));
-            if (filledItem == null) return;
             var filled = new ItemStack(filledItem);
             filled.Attributes.SetFloat("riftSize", Math.Max(1f, rift.Size));
 
@@ -123,12 +128,12 @@ namespace StandResolute
         void Release(ItemSlot slot, IServerPlayer plr, BlockSelection blockSel)
         {
             var world = api.World;
-            if (IsResolute)
+            if (IsResolute || IsSanzu)
             {
                 var rs = api.ModLoader.GetModSystem<ResoluteRiftSystem>();
                 var abp = blockSel.Position.AddCopy(blockSel.Face);
                 var rpos = new Vec3d(abp.X + 0.5, abp.Y, abp.Z + 0.5);
-                if (rs?.Spawn(rpos, abp.dimension, 0, slot.Itemstack.Attributes.GetFloat("riftSize", 1f)) == null) return;
+                if (rs?.Spawn(rpos, abp.dimension, 0, slot.Itemstack.Attributes.GetFloat("riftSize", 1f), IsSanzu) == null) return;
                 var empty = world.GetItem(CodeWithVariant("state", "empty"));
                 slot.Itemstack = empty != null ? new ItemStack(empty) : null;
                 slot.MarkDirty();
@@ -141,6 +146,25 @@ namespace StandResolute
 
             var bp = blockSel.Position.AddCopy(blockSel.Face);
             var pos = new Vec3d(bp.X + 0.5, bp.InternalY + size / 2 + 0.2, bp.Z + 0.5);
+            // Ordered fusion: a released Rusted Rift on the exact block containing a placed Resolute Rift.
+            var match = world.GetEntitiesAround(new Vec3d(bp.X + 0.5, bp.InternalY + 1.6, bp.Z + 0.5), 3, 4,
+                e => e is EntityResoluteRift rr && rr.Alive && !rr.IsSanzu &&
+                    rr.Pos.Dimension == bp.dimension && rr.Pos.AsBlockPos.Equals(bp) &&
+                    rr.WatchedAttributes.GetInt(ResoluteStormSystem.StormIdAttr, 0) == 0)
+                .OfType<EntityResoluteRift>().FirstOrDefault();
+            if (match != null && RiftFusionRules.TryFuse(RiftKind.Resolute, RiftKind.Rusted, out _))
+            {
+                var rs = api.ModLoader.GetModSystem<ResoluteRiftSystem>();
+                var empty = world.GetItem(CodeWithVariant("state", "empty"));
+                if (empty == null || rs == null) return;
+                var fused = rs.Spawn(new Vec3d(bp.X + 0.5, bp.Y, bp.Z + 0.5), bp.dimension, 0, match.RiftSize, true);
+                if (fused == null) return;
+                match.Die(EnumDespawnReason.Expire);
+                slot.Itemstack = new ItemStack(empty);
+                slot.MarkDirty();
+                FusionFlash(world, fused.Pos.XYZ.Add(0, 1.6, 0));
+                return;
+            }
             var rift = new Rift
             {
                 RiftId = rifts.NextRiftId,
@@ -159,6 +183,29 @@ namespace StandResolute
 
             world.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-active"), pos.X, pos.Y, pos.Z, null, false, 32, 1f);
             SpawnSwirl(world, plr.Entity.Pos.XYZ.Add(0, 1.2, 0), pos);
+        }
+
+        // Non-destructive lightning-shaped particle arcs and thunder sound. Actual weather lightning
+        // would damage nearby players/blocks and is not needed for the fusion ritual.
+        static void FusionFlash(IWorldAccessor world, Vec3d center)
+        {
+            world.PlaySoundAt(new AssetLocation("game:sounds/weather/lightning-verynear"), center.X, center.Y, center.Z, null, false, 64, 0.8f);
+            for (int arm = 0; arm < 6; arm++)
+            {
+                double angle = arm * GameMath.TWOPI / 6;
+                for (int step = 0; step <= 20; step++)
+                {
+                    double t = step / 20.0;
+                    double jitter = Math.Sin(step * 2.7 + arm) * 0.2;
+                    var p = center.AddCopy(Math.Cos(angle) * t * 3 + jitter, t * 4, Math.Sin(angle) * t * 3 - jitter);
+                    int color = arm % 2 == 0 ? ColorUtil.ToRgba(255, 255, 220, 100) : ColorUtil.ToRgba(255, 220, 235, 255);
+                    var particles = new SimpleParticleProperties(2, 3, color, p, p,
+                        new Vec3f(-0.05f, -0.05f, -0.05f), new Vec3f(0.05f, 0.05f, 0.05f),
+                        0.6f, 0f, 0.15f, 0.3f, EnumParticleModel.Quad);
+                    particles.VertexFlags = 255 & VertexFlags.GlowLevelBitMask;
+                    world.SpawnParticles(particles);
+                }
+            }
         }
 
         static void SpawnSwirl(IWorldAccessor world, Vec3d from, Vec3d to)

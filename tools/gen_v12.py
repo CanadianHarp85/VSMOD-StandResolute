@@ -173,3 +173,7 @@ wings["animations"].append({"name": "Kneel", "code": "kneel", "quantityframes": 
                             "keyframes": [{"frame": 0, "elements": kneel_pose}, {"frame": 40, "elements": breath}]})
 json.dump(wings, open(wp, "w"), indent=1)
 print("kneel ok")
+
+# Apply current rift palettes after legacy asset generation.
+import runpy
+runpy.run_path(os.path.join(HERE, 'gen_sanzu_palette.py'))
