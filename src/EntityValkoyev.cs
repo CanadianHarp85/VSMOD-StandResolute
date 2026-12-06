@@ -19,6 +19,15 @@ namespace StandResolute
     {
         public const string FlightModeAttr = "standresolute-flight";
         const string EquippedAttr = "standresolute-equipped";
+        /// <summary>Set by the server while this Valkoyev should stand and stare at the Thunderlord.</summary>
+        public const string DaveStareAttr = "standresolute-davestare";
+
+        /// <summary>Client only: seconds until the next sonic blast fired at the Thunderlord.</summary>
+        public float ClientBlastTimer = 5f;
+        /// <summary>Set by the server while the giant golden hand looms over a nearby player.</summary>
+        public const string KneelAttr = "standresolute-kneel";
+        float daveCheckAccum;
+        bool taskHooked;
 
         float modeTimer;
         float ascendTimer;
@@ -230,11 +239,51 @@ namespace StandResolute
         public override void OnGameTick(float dt)
         {
             base.OnGameTick(dt);
+            if (World.Side == EnumAppSide.Client && Alive) ClientKneelTick();
             if (World.Side != EnumAppSide.Server || !Alive) return;
 
             var cfg = StandResoluteMod.Config;
             if (home == null) home = Pos.XYZ;
             wobble += dt;
+
+            daveCheckAccum += dt;
+            if (daveCheckAccum >= 1f)
+            {
+                daveCheckAccum = 0;
+                bool kneel = ShouldKneel();
+                if (kneel != WatchedAttributes.GetBool(KneelAttr))
+                {
+                    WatchedAttributes.SetBool(KneelAttr, kneel);
+                    if (kneel)
+                    {
+                        GetBehavior<EntityBehaviorTaskAI>()?.TaskManager.StopTasks();
+                        if (FlightMode == EnumValkFlight.Hover) FlightMode = EnumValkFlight.Landing;
+                    }
+                }
+                bool stare = !kneel && ShouldStareAtThunderlord();
+                if (stare != WatchedAttributes.GetBool(DaveStareAttr))
+                {
+                    WatchedAttributes.SetBool(DaveStareAttr, stare);
+                    if (stare) GetBehavior<EntityBehaviorTaskAI>()?.TaskManager.StopTasks();
+                }
+                HookTasks();
+            }
+            if (WatchedAttributes.GetBool(KneelAttr) && FlightMode == EnumValkFlight.Landing)
+            {
+                // come down first, then kneel
+                if (OnGround || HeightAboveGround() < 0.15) { FlightMode = EnumValkFlight.Walk; Pos.Motion.Y = 0; }
+                else { Fly(dt, EnumValkFlight.Landing, cfg); return; }
+            }
+            if ((WatchedAttributes.GetBool(DaveStareAttr) || WatchedAttributes.GetBool(KneelAttr)) && FlightMode != EnumValkFlight.Ascend)
+            {
+                // Stand (or hang in the air) perfectly still. Clients turn us toward the giant.
+                Controls.WalkVector.Set(0, 0, 0);
+                var tai = GetBehavior<EntityBehaviorTaskAI>();
+                if (tai?.PathTraverser != null && tai.PathTraverser.Active) tai.PathTraverser.Stop();
+                Pos.Motion.X = 0; Pos.Motion.Z = 0;
+                if (FlightMode != EnumValkFlight.Walk) Pos.Motion.Y = 0;
+                return;
+            }
 
             var mode = FlightMode;
             modeTimer -= dt;
@@ -277,6 +326,57 @@ namespace StandResolute
             {
                 AnimManager.StopAnimation("hover");
             }
+        }
+
+        void HookTasks()
+        {
+            if (taskHooked) return;
+            var tm = GetBehavior<EntityBehaviorTaskAI>()?.TaskManager;
+            if (tm == null) return;
+            taskHooked = true;
+            tm.OnShouldExecuteTask += task => !WatchedAttributes.GetBool(DaveStareAttr) && !WatchedAttributes.GetBool(KneelAttr);
+        }
+
+        /// <summary>
+        /// True when a player nearby can see the Thunderlord (their stability is very low or a strong
+        /// temporal storm rages) and nothing is fighting us.
+        /// </summary>
+        bool ShouldKneel()
+        {
+            if (!StandResoluteMod.Config.GiantHandEnabled) return false;
+            if (RecentAttacker() != null) return false;
+            foreach (var plr in World.AllOnlinePlayers)
+            {
+                var pe = plr.Entity;
+                if (pe == null || pe.Pos.Dimension != Pos.Dimension || pe.Pos.DistanceTo(Pos.XYZ) > 64) continue;
+                if (ResoluteRiftSystem.HandPresentFor(pe)) return true;
+            }
+            return false;
+        }
+
+        static readonly AnimationMetaData KneelAnim = new AnimationMetaData { Code = "standresolute-kneel", Animation = "kneel", AnimationSpeed = 1f, Weight = 10f, SupressDefaultAnimation = true, BlendMode = EnumAnimationBlendMode.Average }.Init();
+
+        void ClientKneelTick()
+        {
+            bool kneel = WatchedAttributes.GetBool(KneelAttr) && FlightMode == EnumValkFlight.Walk;
+            bool active = AnimManager?.IsAnimationActive("standresolute-kneel") == true;
+            if (kneel && !active) AnimManager?.StartAnimation(KneelAnim.Clone());
+            else if (!kneel && active) AnimManager?.StopAnimation("standresolute-kneel");
+        }
+
+        bool ShouldStareAtThunderlord()
+        {
+            if (!StandResoluteMod.Config.ValkoyevStareAtThunderlord) return false;
+            if (RecentAttacker() != null) return false;
+            if (World.GetNearestEntity(Pos.XYZ, 16, 8, e => e.Alive && IsTemporalFoe(e)) != null) return false;
+            foreach (var plr in World.AllOnlinePlayers)
+            {
+                var pe = plr.Entity;
+                if (pe == null || pe.Pos.Dimension != Pos.Dimension || pe.Pos.DistanceTo(Pos.XYZ) > 48) continue;
+                var bh = pe.GetBehavior<EntityBehaviorTemporalStabilityAffected>();
+                if (bh != null && bh.GlichEffectStrength * 5 - 1.75 > 0.15) return true;
+            }
+            return false;
         }
 
         double GroundY()

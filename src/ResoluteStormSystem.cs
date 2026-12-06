@@ -257,6 +257,7 @@ namespace StandResolute
             Broadcast(Lang.Get("standresolute:storm-ends"));
             ScheduleNext();
             SyncAll();
+            sapi.ModLoader.GetModSystem<ResoluteRiftSystem>()?.CloseStormRifts();
 
             foreach (Entity e in sapi.World.LoadedEntities.Values.ToArray())
             {
@@ -270,7 +271,7 @@ namespace StandResolute
         void OnEntityLoaded(Entity e)
         {
             // A storm Valkoyev from a storm that has ended (e.g. its chunk was unloaded) quietly leaves.
-            if (!(e is EntityValkoyev)) return;
+            if (!(e is EntityValkoyev) && !(e is EntityResoluteRift)) return;
             int id = e.WatchedAttributes.GetInt(StormIdAttr, 0);
             if (id <= 0) return;
             if (!data.Active || id != data.StormId)

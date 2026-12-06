@@ -18,7 +18,8 @@ namespace StandResolute
     /// </summary>
     public class ItemRiftBottle : Item
     {
-        bool IsFilled => Variant["state"] == "rift";
+        bool IsFilled => Variant["state"] != "empty";
+        bool IsResolute => Variant["state"] == "resolute";
 
         public override void OnHeldInteractStart(ItemSlot slot, EntityAgent byEntity, BlockSelection blockSel, EntitySelection entitySel, bool firstEvent, ref EnumHandHandling handling)
         {
@@ -37,6 +38,14 @@ namespace StandResolute
 
             var rifts = api.ModLoader.GetModSystem<ModSystemRifts>();
             Rift nearest = FindRift(rifts, byEntity);
+            var resolute = FindResoluteRift(byEntity);
+            var eyePos = byEntity.Pos.XYZ.Add(byEntity.LocalEyePos);
+            if (resolute != null && (nearest == null || resolute.Pos.XYZ.Add(0, 1.6, 0).DistanceTo(eyePos) < nearest.Position.DistanceTo(eyePos)))
+            {
+                handling = EnumHandHandling.PreventDefault;
+                if (api.Side == EnumAppSide.Server) CaptureResolute(slot, plr as IServerPlayer, resolute);
+                return;
+            }
             if (nearest == null)
             {
                 if (api is ICoreClientAPI capi) capi.TriggerIngameError(this, "norift", Lang.Get("standresolute:ingameerror-norift"));
@@ -55,6 +64,39 @@ namespace StandResolute
                 .Where(r => r.Size > 0 && r.Position != null && r.Position.DistanceTo(eye) <= reach + r.Size / 2)
                 .OrderBy(r => r.Position.DistanceTo(eye))
                 .FirstOrDefault();
+        }
+
+        EntityResoluteRift FindResoluteRift(EntityAgent byEntity)
+        {
+            var eye = byEntity.Pos.XYZ.Add(byEntity.LocalEyePos);
+            float reach = StandResoluteMod.Config.BottleReachBlocks + 1.3f;
+            return api.World.GetEntitiesAround(eye, reach + 2, reach + 2, e => e is EntityResoluteRift && e.Alive)
+                .Cast<EntityResoluteRift>()
+                .Where(r => r.Pos.XYZ.Add(0, 1.6, 0).DistanceTo(eye) <= reach)
+                .OrderBy(r => r.Pos.XYZ.Add(0, 1.6, 0).DistanceTo(eye))
+                .FirstOrDefault();
+        }
+
+        void GiveFilled(ItemSlot slot, IServerPlayer plr, ItemStack filled)
+        {
+            slot.TakeOut(1);
+            slot.MarkDirty();
+            if (slot.Empty) { slot.Itemstack = filled; slot.MarkDirty(); }
+            else if (!plr.Entity.TryGiveItemStack(filled)) api.World.SpawnItemEntity(filled, plr.Entity.Pos.XYZ);
+        }
+
+        void CaptureResolute(ItemSlot slot, IServerPlayer plr, EntityResoluteRift rift)
+        {
+            var world = api.World;
+            var filledItem = world.GetItem(CodeWithVariant("state", "resolute"));
+            if (filledItem == null) return;
+            var filled = new ItemStack(filledItem);
+            filled.Attributes.SetFloat("riftSize", rift.RiftSize);
+            var at = rift.Pos.XYZ.Add(0, 1.6, 0);
+            rift.Die(EnumDespawnReason.Expire);
+            GiveFilled(slot, plr, filled);
+            world.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-breakdimension"), at.X, at.Y, at.Z, null, false, 32, 1f);
+            SpawnSwirl(world, at, plr.Entity.Pos.XYZ.Add(0, 1.2, 0));
         }
 
         void Capture(ItemSlot slot, IServerPlayer plr, ModSystemRifts rifts, Rift rift)
@@ -81,6 +123,18 @@ namespace StandResolute
         void Release(ItemSlot slot, IServerPlayer plr, BlockSelection blockSel)
         {
             var world = api.World;
+            if (IsResolute)
+            {
+                var rs = api.ModLoader.GetModSystem<ResoluteRiftSystem>();
+                var abp = blockSel.Position.AddCopy(blockSel.Face);
+                var rpos = new Vec3d(abp.X + 0.5, abp.Y, abp.Z + 0.5);
+                if (rs?.Spawn(rpos, abp.dimension, 0, slot.Itemstack.Attributes.GetFloat("riftSize", 1f)) == null) return;
+                var empty = world.GetItem(CodeWithVariant("state", "empty"));
+                slot.Itemstack = empty != null ? new ItemStack(empty) : null;
+                slot.MarkDirty();
+                SpawnSwirl(world, plr.Entity.Pos.XYZ.Add(0, 1.2, 0), rpos.AddCopy(0, 1.6, 0));
+                return;
+            }
             var rifts = api.ModLoader.GetModSystem<ModSystemRifts>();
             if (rifts == null) return;
             float size = slot.Itemstack.Attributes.GetFloat("riftSize", 3f);
@@ -123,7 +177,7 @@ namespace StandResolute
         public override void GetHeldItemInfo(ItemSlot inSlot, StringBuilder dsc, IWorldAccessor world, bool withDebugInfo)
         {
             base.GetHeldItemInfo(inSlot, dsc, world, withDebugInfo);
-            if (IsFilled)
+            if (IsFilled && !IsResolute)
             {
                 dsc.AppendLine(Lang.Get("standresolute:info-riftsize", inSlot.Itemstack.Attributes.GetFloat("riftSize", 3f)));
             }

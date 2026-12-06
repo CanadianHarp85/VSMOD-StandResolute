@@ -35,6 +35,22 @@ gold, rifts cannot open, and winged **Valkoyev** descend to hunt drifters.
 
 All numbers can be changed in `VintagestoryData/ModConfig/standresolute.json`.
 
+## Resolute Rifts (1.2.0)
+
+During a Resolute Storm, golden Resolute Rifts open near players (one per player by default). They close when the storm ends. Within 16 blocks of one:
+
+- your temporal stability climbs; once it is full, the stability gear above the hotbar slowly turns gold (about 2 minutes), and fades again after you leave;
+- the sky turns bright gold;
+- animals stop and stare at the rift for about 30 seconds;
+- hostile animals that were after a player forget them and wander off, and leave players alone for 2 minutes;
+- animals that can breed get ready to breed (their own cooldowns still apply).
+
+An empty Enlightened Bottle can capture a Resolute Rift; releasing it opens one that stays. If Stability Spikes is installed, an Unstable Beacon placed within 8 blocks of a Resolute Rift, or held within 4 blocks, closes it.
+
+When your gear is fully golden, a giant golden hand rises on the horizon and slowly circles you like the Thunderlord, with lightning now and then. While it is up, drifters near you burst into flame and Valkoyev kneel.
+
+When the Thunderlord appears in the sky, Valkoyev that aren't fighting stand still, stare at it and now and then fire a sonic blast at it, in vain.
+
 ## Building
 
 Requires the .NET 10 SDK and Vintage Story 1.22 installed. Run `./build.ps1`; the zip lands in `dist/`.

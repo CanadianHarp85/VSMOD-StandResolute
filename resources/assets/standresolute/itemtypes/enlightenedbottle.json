@@ -1,13 +1,17 @@
 {
 	"code": "enlightenedbottle",
 	"class": "ItemRiftBottle",
-	"variantgroups": [ { "code": "state", "states": ["empty", "rift"] } ],
+	"variantgroups": [ { "code": "state", "states": ["empty", "rift", "resolute"] } ],
 	"shapeByType": {
 		"*-empty": { "base": "standresolute:item/enlightenedbottle-empty" },
-		"*-rift": { "base": "standresolute:item/enlightenedbottle-rift" }
+		"*-rift": { "base": "standresolute:item/enlightenedbottle-rift" },
+		"*-resolute": { "base": "standresolute:item/enlightenedbottle-rift" }
 	},
-	"maxstacksizeByType": { "*-empty": 16, "*-rift": 1 },
-	"lightHsv": [9, 4, 5],
+	"texturesByType": {
+		"*-resolute": { "rift": { "base": "standresolute:item/resoluteswirl" } }
+	},
+	"maxstacksizeByType": { "*-empty": 16, "*": 1 },
+	"lightHsvByType": { "*-resolute": [9, 5, 10], "*": [9, 4, 5] },
 	"creativeinventory": { "general": ["*"], "items": ["*"], "almostmods": ["*"] },
 	"renderAlphaTest": 0.05,
 	"materialDensity": 600,

@@ -92,6 +92,26 @@ namespace StandResolute
             return false;
         }
 
+        GiantHandRenderer giantHand;
+
+        public override void StartClientSide(Vintagestory.API.Client.ICoreClientAPI capi)
+        {
+            GoldenGearHud.Start(capi);
+            giantHand = new GiantHandRenderer(capi);
+            new DaveStare(capi);
+        }
+
+        public override void Dispose()
+        {
+            if (api?.Side == EnumAppSide.Client)
+            {
+                GoldenGearHud.Stop();
+                giantHand?.Dispose();
+                giantHand = null;
+            }
+            base.Dispose();
+        }
+
         public override void StartServerSide(ICoreServerAPI sapi)
         {
             this.sapi = sapi;

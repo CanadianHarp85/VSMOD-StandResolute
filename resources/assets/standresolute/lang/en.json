@@ -14,5 +14,11 @@
 	"ingameerror-norift": "No rift close enough to bottle",
 	"storm-approaching": "The air grows still and warm. A Resolute Storm is approaching.",
 	"storm-begins": "A Resolute Storm has begun. Golden light fills the sky, rifts cannot open, and the Valkoyev descend.",
-	"storm-ends": "The Resolute Storm fades. The Valkoyev return to the sky."
+	"storm-ends": "The Resolute Storm fades. The Valkoyev return to the sky.",
+	"item-enlightenedbottle-resolute": "Bottled Resolute Rift",
+	"itemdesc-enlightenedbottle-resolute": "A golden Resolute Rift, sealed in glass. Use it on a block to open the rift there. It stays until you bottle it again or an Unstable Beacon closes it.",
+	"item-creature-resoluterift": "Resolute Rift",
+	"itemdesc-creature-resoluterift": "Creative: opens a Resolute Rift that stays.",
+	"entity-resoluterift": "Resolute Rift",
+	"game:item-creature-standresolute-resoluterift": "Resolute Rift"
 }
