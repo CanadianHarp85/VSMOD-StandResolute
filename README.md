@@ -43,6 +43,6 @@ Set `VINTAGE_STORY` if the game is not at `%APPDATA%\Vintagestory`.
 
 ## License and credits
 
-Idea and design by Gecko (CanadianHarp85). Built in whole or in part by Claude (Anthropic) and/or ChatGPT (OpenAI).
+Idea and design by SniperGecko. Built in whole or in part by Claude (Anthropic) and/or ChatGPT (OpenAI).
 Anyone may make new versions for newer Vintage Story releases without asking, as long as they credit
-Gecko for the idea and publicly state the mod was built by Claude and/or ChatGPT. See [LICENSE](LICENSE).
+SniperGecko for the idea and publicly state the mod was built by Claude and/or ChatGPT. See [LICENSE](LICENSE).
