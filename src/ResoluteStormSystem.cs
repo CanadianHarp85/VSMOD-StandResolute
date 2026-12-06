@@ -1,6 +1,6 @@
 using System;
 using System.Linq;
-using ProtoBuf;
+using System.IO;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
@@ -13,16 +13,44 @@ using Vintagestory.GameContent;
 
 namespace StandResolute
 {
-    [ProtoContract]
+    /// <summary>
+    /// Storm state. Saved with a plain BinaryWriter (no protobuf) and synced to clients through a
+    /// player WatchedAttribute (no network channel): protobuf type-model building on the client and
+    /// server threads at once in singleplayer could crash the game while it was loading.
+    /// </summary>
     public class ResoluteStormData
     {
-        [ProtoMember(1)] public bool Active;
-        [ProtoMember(2)] public double StartTotalDays;
-        [ProtoMember(3)] public double EndTotalDays;
-        [ProtoMember(4)] public double NextStormTotalDays = -1;
-        [ProtoMember(5)] public bool WarningSent;
-        [ProtoMember(6)] public int StormId;
-        [ProtoMember(7)] public int ScheduleVersion;
+        public bool Active;
+        public double StartTotalDays;
+        public double EndTotalDays;
+        public double NextStormTotalDays = -1;
+        public bool WarningSent;
+        public int StormId;
+        public int ScheduleVersion;
+
+        public byte[] ToBytes()
+        {
+            using var ms = new MemoryStream();
+            using (var w = new BinaryWriter(ms))
+            {
+                w.Write(1); // format
+                w.Write(Active); w.Write(StartTotalDays); w.Write(EndTotalDays); w.Write(NextStormTotalDays);
+                w.Write(WarningSent); w.Write(StormId); w.Write(ScheduleVersion);
+            }
+            return ms.ToArray();
+        }
+
+        public static ResoluteStormData FromBytes(byte[] bytes)
+        {
+            using var r = new BinaryReader(new MemoryStream(bytes));
+            r.ReadInt32();
+            return new ResoluteStormData
+            {
+                Active = r.ReadBoolean(), StartTotalDays = r.ReadDouble(), EndTotalDays = r.ReadDouble(),
+                NextStormTotalDays = r.ReadDouble(), WarningSent = r.ReadBoolean(), StormId = r.ReadInt32(),
+                ScheduleVersion = r.ReadInt32()
+            };
+        }
     }
 
     public class ResoluteStormSystem : ModSystem
@@ -33,7 +61,8 @@ namespace StandResolute
         ICoreAPI api;
         ICoreServerAPI sapi;
         ICoreClientAPI capi;
-        IServerNetworkChannel schannel;
+        public const string ClientStormAttr = "standresolute-stormactive";
+        const string SaveKey = "standresolute-stormdata-v3";
         ResoluteStormData data = new ResoluteStormData();
         float spawnAccum;
 
@@ -57,14 +86,13 @@ namespace StandResolute
         public override void StartServerSide(ICoreServerAPI sapi)
         {
             this.sapi = sapi;
-            schannel = sapi.Network.RegisterChannel("standresolute-storm").RegisterMessageType<ResoluteStormData>();
 
             sapi.Event.SaveGameLoaded += () =>
             {
                 try
                 {
-                    byte[] bytes = sapi.WorldManager.SaveGame.GetData("standresolute-stormdata");
-                    if (bytes != null) data = SerializerUtil.Deserialize<ResoluteStormData>(bytes);
+                    byte[] bytes = sapi.WorldManager.SaveGame.GetData(SaveKey);
+                    if (bytes != null) data = ResoluteStormData.FromBytes(bytes);
                 }
                 catch (Exception e)
                 {
@@ -78,8 +106,8 @@ namespace StandResolute
                     if (!data.Active) data.NextStormTotalDays = -1;
                 }
             };
-            sapi.Event.GameWorldSave += () => sapi.WorldManager.SaveGame.StoreData("standresolute-stormdata", SerializerUtil.Serialize(data));
-            sapi.Event.PlayerNowPlaying += plr => schannel.SendPacket(data, plr);
+            sapi.Event.GameWorldSave += () => sapi.WorldManager.SaveGame.StoreData(SaveKey, data.ToBytes());
+            sapi.Event.PlayerNowPlaying += plr => SyncPlayer(plr);
             sapi.Event.OnEntityLoaded += OnEntityLoaded;
             sapi.Event.RegisterGameTickListener(OnServerTick, 1000);
 
@@ -220,7 +248,7 @@ namespace StandResolute
                 if (plr.Entity == null) continue;
                 sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/deepbell"), plr.Entity, null, false, 64, 0.8f);
             }
-            schannel.BroadcastPacket(data);
+            SyncAll();
         }
 
         public void EndStorm()
@@ -228,7 +256,7 @@ namespace StandResolute
             data.Active = false;
             Broadcast(Lang.Get("standresolute:storm-ends"));
             ScheduleNext();
-            schannel.BroadcastPacket(data);
+            SyncAll();
 
             foreach (Entity e in sapi.World.LoadedEntities.Values.ToArray())
             {
@@ -249,6 +277,18 @@ namespace StandResolute
             {
                 sapi.Event.EnqueueMainThreadTask(() => { if (e.Alive) e.Die(EnumDespawnReason.Expire); }, "standresolute-despawn");
             }
+        }
+
+        void SyncPlayer(IPlayer plr)
+        {
+            var e = plr?.Entity;
+            if (e == null) return;
+            if (e.WatchedAttributes.GetBool(ClientStormAttr) != data.Active) e.WatchedAttributes.SetBool(ClientStormAttr, data.Active);
+        }
+
+        void SyncAll()
+        {
+            foreach (IPlayer plr in sapi.World.AllOnlinePlayers) SyncPlayer(plr);
         }
 
         void Broadcast(string msg)
@@ -299,15 +339,14 @@ namespace StandResolute
         public override void StartClientSide(ICoreClientAPI capi)
         {
             this.capi = capi;
-            capi.Network.RegisterChannel("standresolute-storm").RegisterMessageType<ResoluteStormData>()
-                .SetMessageHandler<ResoluteStormData>(d => data = d);
             capi.Event.RegisterGameTickListener(OnClientTick, 50);
             clientParticleListener = capi.Event.RegisterGameTickListener(OnClientParticles, 200);
         }
 
         void OnClientTick(float dt)
         {
-            float target = data.Active ? 1f : 0f;
+            bool active = capi.World.Player?.Entity?.WatchedAttributes.GetBool(ClientStormAttr) == true;
+            float target = active ? 1f : 0f;
             clientStrength += GameMath.Clamp(target - clientStrength, -dt * 0.15f, dt * 0.15f);
 
             if (ambient == null)

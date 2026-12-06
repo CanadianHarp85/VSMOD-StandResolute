@@ -15,7 +15,7 @@ namespace StandResolute
     public class RiftBottleSystem : ModSystem
     {
         public const double KeepAliveHours = 24 * 365 * 50;
-        const string SaveKey = "standresolute-placedrifts";
+        const string SaveKey = "standresolute-placedrifts-v2"; // plain binary, no protobuf
 
         ICoreServerAPI sapi;
         ModSystemRifts rifts;
@@ -32,15 +32,48 @@ namespace StandResolute
                 try
                 {
                     var bytes = api.WorldManager.SaveGame.GetData(SaveKey);
-                    if (bytes != null) placed = SerializerUtil.Deserialize<Dictionary<int, Rift>>(bytes) ?? new Dictionary<int, Rift>();
+                    if (bytes != null) placed = Decode(bytes);
                 }
                 catch (Exception e)
                 {
                     api.Logger.Warning("[standresolute] Could not load placed rifts: {0}", e.Message);
                 }
             };
-            api.Event.GameWorldSave += () => api.WorldManager.SaveGame.StoreData(SaveKey, SerializerUtil.Serialize(placed));
+            api.Event.GameWorldSave += () => api.WorldManager.SaveGame.StoreData(SaveKey, Encode(placed));
             api.Event.RegisterGameTickListener(Maintain, 2000, 1000);
+        }
+
+        static byte[] Encode(Dictionary<int, Rift> rifts)
+        {
+            using var ms = new System.IO.MemoryStream();
+            using (var w = new System.IO.BinaryWriter(ms))
+            {
+                w.Write(1);
+                w.Write(rifts.Count);
+                foreach (var r in rifts.Values)
+                {
+                    w.Write(r.RiftId); w.Write(r.Size);
+                    w.Write(r.Position.X); w.Write(r.Position.Y); w.Write(r.Position.Z);
+                    w.Write(r.SpawnedTotalHours); w.Write(r.DieAtTotalHours);
+                }
+            }
+            return ms.ToArray();
+        }
+
+        static Dictionary<int, Rift> Decode(byte[] bytes)
+        {
+            var res = new Dictionary<int, Rift>();
+            using var r = new System.IO.BinaryReader(new System.IO.MemoryStream(bytes));
+            r.ReadInt32();
+            int n = r.ReadInt32();
+            for (int i = 0; i < n; i++)
+            {
+                var rift = new Rift { RiftId = r.ReadInt32(), Size = r.ReadSingle() };
+                rift.Position = new Vintagestory.API.MathTools.Vec3d(r.ReadDouble(), r.ReadDouble(), r.ReadDouble());
+                rift.SpawnedTotalHours = r.ReadDouble(); rift.DieAtTotalHours = r.ReadDouble();
+                res[rift.RiftId] = rift;
+            }
+            return res;
         }
 
         public void Remember(Rift rift) => placed[rift.RiftId] = rift;

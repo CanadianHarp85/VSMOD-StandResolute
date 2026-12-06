@@ -30,7 +30,12 @@ namespace StandResolute
             api.RegisterEntity("EntityValkoyev", typeof(EntityValkoyev));
             api.RegisterEntityBehaviorClass("standresolute.valkoyevwings", typeof(EntityBehaviorValkoyevWings));
             api.RegisterItemClass("ItemRiftBottle", typeof(ItemRiftBottle));
-            AiTaskRegistry.Register<AiTaskSonicBlast>("standresolute.sonicblast");
+            // AI tasks only run on the server. Registering from the client too would write the
+            // shared static registry while the singleplayer server thread reads it.
+            if (api.Side == EnumAppSide.Server) AiTaskRegistry.Register<AiTaskSonicBlast>("standresolute.sonicblast");
+
+            // In singleplayer the server already loaded the (static, shared) config.
+            if (api is Vintagestory.API.Client.ICoreClientAPI capi && capi.IsSinglePlayer) return;
 
             try
             {
