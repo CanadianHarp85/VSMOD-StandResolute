@@ -167,8 +167,38 @@ namespace StandResolute
             return base.ReceiveDamage(damageSource, damage);
         }
 
+        public const string ForceTargetAttr = "standresolute-forcetarget", ForceUntilAttr = "standresolute-forceuntil";
+
+        /// <summary>A target set by another mod (e.g. Lost Relics' Thunderlord Echo): attack it above all else.</summary>
+        public Entity ForcedTarget()
+        {
+            if (Attributes.GetLong(ForceUntilAttr) <= World.ElapsedMilliseconds) return null;
+            var e = World.GetEntityById(Attributes.GetLong(ForceTargetAttr));
+            return e != null && e.Alive && e.Pos.Dimension == Pos.Dimension ? e : null;
+        }
+
+        static readonly System.Reflection.FieldInfo AttackedByField = typeof(AiTaskBaseTargetable).GetField("attackedByEntity",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+        static readonly System.Reflection.FieldInfo AttackedByMsField = typeof(AiTaskBaseTargetable).GetField("attackedByEntityMs",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+
+        /// <summary>Make the melee/ranged tasks treat the forced target like someone who attacked us.</summary>
+        void PushForcedTarget(Entity target)
+        {
+            var tm = GetBehavior<EntityBehaviorTaskAI>()?.TaskManager;
+            if (tm?.AllTasks == null || AttackedByField == null) return;
+            foreach (var t in tm.AllTasks)
+            {
+                if (t is not AiTaskBaseTargetable bt) continue;
+                AttackedByField.SetValue(bt, target);
+                AttackedByMsField?.SetValue(bt, World.ElapsedMilliseconds);
+            }
+        }
+
         public Entity RecentAttacker()
         {
+            var forced = ForcedTarget();
+            if (forced != null) return forced;
             if (World.ElapsedMilliseconds - lastAttackedMs > 30000) return null;
             var e = World.GetEntityById(lastAttackerId);
             return e != null && e.Alive ? e : null;
@@ -260,6 +290,12 @@ namespace StandResolute
             if (daveCheckAccum >= 1f)
             {
                 daveCheckAccum = 0;
+                var forcedTarget = ForcedTarget();
+                if (forcedTarget != null)
+                {
+                    PushForcedTarget(forcedTarget);
+                    if (FlightMode == EnumValkFlight.Walk) { FlightMode = EnumValkFlight.Hover; modeTimer = 30f; home = Pos.XYZ; }
+                }
                 // Lifetime: after ~8 minutes, fly away unless a player is close by.
                 double age = Attributes.GetDouble("standresolute-age") + 1;
                 Attributes.SetDouble("standresolute-age", age);
@@ -423,7 +459,7 @@ namespace StandResolute
         Entity FlightTarget()
         {
             var attacker = RecentAttacker();
-            if (attacker != null && attacker.Pos.DistanceTo(Pos) < 40) return attacker;
+            if (attacker != null && (attacker.Pos.DistanceTo(Pos) < 40 || ForcedTarget() == attacker)) return attacker;
             return World.GetNearestEntity(Pos.XYZ, 32, 16, e => e.Alive && IsTemporalFoe(e));
         }
 
