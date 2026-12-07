@@ -10,7 +10,7 @@ namespace StandResolute
 {
     /// <summary>
     /// Paints a golden copy of the temporal stability gear (above the hotbar) on top of the vanilla
-    /// gear, with the player's golden level as its opacity. Runs right after the hotbar draws its gear
+    /// gear, filled from the bottom up to the player's golden level. Runs right after the hotbar draws its gear
     /// (Harmony postfix), so it turns with it and sits under the hotbar like the real one.
     /// </summary>
     public static class GoldenGearHud
@@ -76,6 +76,14 @@ namespace StandResolute
             if (pe == null) return;
             float gold = pe.WatchedAttributes.GetFloat(ResoluteRiftSystem.GoldenAttr, 0);
             if (gold <= 0.01f) return;
+            // Hover text: gold counts as stability above 100%, up to 200% when fully golden.
+            try
+            {
+                var hover = (hud as GuiDialog)?.Composers["hotbar"]?.GetHoverText("tempStabHoverText");
+                // Vanilla rewrites the text every frame, so ours must too while it's shown.
+                if (hover != null && hover.IsNowShown) hover.SetNewText((int)(100 + GameMath.Clamp(gold, 0, 1) * 100) + "%");
+            }
+            catch { }
 
             var vanillaTex = fGearTexture.GetValue(hud) as LoadedTexture;
             var bounds = fDialogBounds.GetValue(hud) as ElementBounds;
@@ -110,12 +118,16 @@ namespace StandResolute
             // Only the part above the hotbar shows, like the vanilla gear.
             int clipBottom = (int)(shadeY + GuiElement.scaled(4));
             var render = capi.Render;
-            render.GlScissor(0, (int)(frameH - clipBottom), (int)frameW, clipBottom);
+            // Gold rises from the hotbar up through the visible gear as the level grows (0..1), so progress shows.
+            float g = GameMath.Clamp(gold, 0, 1);
+            float fillTop = clipBottom - g * (clipBottom - topY);
+            int fillHeight = Math.Max(1, (int)(clipBottom - fillTop));
+            render.GlScissor(0, (int)(frameH - clipBottom), (int)frameW, fillHeight);
             render.GlScissorFlag(true);
             render.GlPushMatrix();
             render.GlTranslate(cx, cy, 0);
             render.GlRotate(angle * GameMath.RAD2DEG, 0, 0, 1);
-            render.Render2DTexture(goldTex.TextureId, -w / 2f, -h / 2f, w, h, -199f, new Vec4f(1, 1, 1, GameMath.Clamp(gold, 0, 1)));
+            render.Render2DTexture(goldTex.TextureId, -w / 2f, -h / 2f, w, h, -199f, new Vec4f(1, 1, 1, 0.95f));
             render.GlPopMatrix();
             render.GlScissorFlag(false);
         }

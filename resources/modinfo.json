@@ -6,7 +6,7 @@
     "SniperGecko"
   ],
   "description": "Resolute Storms, blue Resolute Rifts that restore sanity, golden skies, and winged Valkoyev who hunt drifters. Capture and release rifts with Enlightened Bottles; fuse a placed Resolute Rift with a Rusted Rift to create a gold-and-silver Sanzu Rift. Idea by SniperGecko; built with Claude and ChatGPT (AI).",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "side": "Universal",
   "requiredOnClient": true,
   "requiredOnServer": true,
