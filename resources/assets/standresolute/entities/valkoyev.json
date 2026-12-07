@@ -688,8 +688,13 @@
     }
    ]
   },
-  "texture": {
-   "base": "game:entity/humanoid/seraph-naked-hairless"
+  "textures": {
+   "all": {
+    "base": "game:entity/humanoid/seraph-naked-hairless"
+   },
+   "wing": {
+    "base": "standresolute:entity/valkoyev-wing"
+   }
   },
   "behaviors": [
    {

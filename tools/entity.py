@@ -51,7 +51,7 @@ ent = {
         "size": 1.2,
         "pitchStep": False,
         "shape": {"base": "game:entity/humanoid/seraph-faceless", "overlays": [{"base": "standresolute:entity/valkoyev-wings"}]},
-        "texture": {"base": "game:entity/humanoid/seraph-naked-hairless"},
+        "textures": {"all": {"base": "game:entity/humanoid/seraph-naked-hairless"}, "wing": {"base": "standresolute:entity/valkoyev-wing"}},
         "behaviors": [
             {"code": "repulseagents"}, {"code": "controlledphysics"}, {"code": "interpolateposition"},
             {"code": "extraskinnable"}, {"code": "seraphinventory"}, {"code": "standresolute.valkoyevwings"}
