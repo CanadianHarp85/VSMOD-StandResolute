@@ -34,6 +34,9 @@ namespace StandResolute
         public float WalkSecondsMin = 20f;
         public float WalkSecondsMax = 60f;
         public float HoverHeight = 2.6f;
+        // Valkoyev leave after this many real minutes unless a player is within DespawnPlayerRange blocks.
+        public float ValkoyevLifetimeMinutes = 8f;
+        public float ValkoyevDespawnPlayerRange = 32f;
 
         // --- Rift bottle ---
         public float BottleReachBlocks = 5f;

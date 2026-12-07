@@ -230,6 +230,16 @@ namespace StandResolute
         // ------------------------------------------------------------ flight
 
         /// <summary>Leave the world upward (used when a Resolute Storm ends).</summary>
+        bool PlayerNearby(float range)
+        {
+            foreach (var p in World.AllOnlinePlayers)
+            {
+                var e = p.Entity;
+                if (e != null && e.Alive && e.Pos.Dimension == Pos.Dimension && e.Pos.SquareDistanceTo(Pos.XYZ) <= range * range) return true;
+            }
+            return false;
+        }
+
         public void Ascend()
         {
             FlightMode = EnumValkFlight.Ascend;
@@ -250,6 +260,14 @@ namespace StandResolute
             if (daveCheckAccum >= 1f)
             {
                 daveCheckAccum = 0;
+                // Lifetime: after ~8 minutes, fly away unless a player is close by.
+                double age = Attributes.GetDouble("standresolute-age") + 1;
+                Attributes.SetDouble("standresolute-age", age);
+                if (FlightMode != EnumValkFlight.Ascend && cfg.ValkoyevLifetimeMinutes > 0
+                    && age >= cfg.ValkoyevLifetimeMinutes * 60 && !PlayerNearby(cfg.ValkoyevDespawnPlayerRange))
+                {
+                    Ascend();
+                }
                 bool kneel = ShouldKneel();
                 if (kneel != WatchedAttributes.GetBool(KneelAttr))
                 {
