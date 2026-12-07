@@ -1,7 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <AssemblyName>StandResolute</AssemblyName>
+    <!-- Versioned assembly name: the game cannot load two assemblies with the same name in one
+         session, so swapping mod versions without quitting the game would silently drop the mod. -->
+    <ModVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)resources/modinfo.json')), '"version"\s*:\s*"([^"]+)"').Groups[1].Value)</ModVersion>
+    <AssemblyName>StandResolute.$(ModVersion)</AssemblyName>
     <RootNamespace>StandResolute</RootNamespace>
     <Nullable>disable</Nullable>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
