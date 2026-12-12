@@ -75,6 +75,10 @@ namespace StandResolute
                 var rift = new Rift { RiftId = r.ReadInt32(), Size = r.ReadSingle(), Visible = true };
                 rift.Position = new Vintagestory.API.MathTools.Vec3d(r.ReadDouble(), r.ReadDouble(), r.ReadDouble());
                 rift.SpawnedTotalHours = r.ReadDouble(); rift.DieAtTotalHours = r.ReadDouble();
+                if (!float.IsFinite(rift.Size) || rift.Size <= 0 ||
+                    !double.IsFinite(rift.Position.X) || !double.IsFinite(rift.Position.Y) ||
+                    !double.IsFinite(rift.Position.Z) || !double.IsFinite(rift.SpawnedTotalHours) ||
+                    !double.IsFinite(rift.DieAtTotalHours)) continue;
                 res[rift.RiftId] = rift;
             }
             return res;
@@ -83,6 +87,14 @@ namespace StandResolute
         public void Remember(Rift rift) => placed[rift.RiftId] = rift;
         public void Forget(int riftId) => placed.Remove(riftId);
 
+        internal int AllocateRiftId()
+        {
+            int id;
+            do id = rifts.NextRiftId;
+            while (rifts.riftsById.ContainsKey(id) || placed.ContainsKey(id));
+            return id;
+        }
+
         void Maintain(float dt)
         {
             if (rifts == null || placed.Count == 0) return;
@@ -90,30 +102,39 @@ namespace StandResolute
             var players = sapi.World.AllOnlinePlayers.Where(p => p.Entity != null).ToArray();
             bool changed = false;
 
-            foreach (var rift in placed.Values)
+            foreach (var rift in placed.Values.ToArray())
             {
                 rift.DieAtTotalHours = Math.Max(rift.DieAtTotalHours, now + KeepAliveHours);
                 int dimension = new BlockPos(0).SetAndCorrectDimension(rift.Position).dimension;
                 bool someoneNear = players.Any(p => p.Entity.Pos.Dimension == dimension &&
                     p.Entity.Pos.HorDistanceTo(rift.Position) < rifts.despawnDistance - 10);
                 if (!someoneNear) continue;
-                if (!rifts.riftsById.TryGetValue(rift.RiftId, out var live) || live != rift)
-                {
-                    if (rifts.riftsById.ContainsKey(rift.RiftId) && live != rift)
-                    {
-                        // id taken by some other rift: move ours to a fresh id
-                        rift.RiftId = rifts.NextRiftId;
-                    }
-                    rifts.riftsById[rift.RiftId] = rift;
-                    changed = true;
-                }
+                changed |= Restore(rift);
             }
-            if (changed)
+            if (changed) rifts.BroadCastRifts();
+        }
+
+        private bool Restore(Rift rift)
+        {
+            if (rifts.riftsById.TryGetValue(rift.RiftId, out var live))
             {
-                // re-key in case ids moved
-                placed = placed.Values.ToDictionary(r => r.RiftId);
-                rifts.BroadCastRifts();
+                if (live == rift) return false;
+                if (live.Position?.Equals(rift.Position) == true && live.SpawnedTotalHours == rift.SpawnedTotalHours)
+                {
+                    // Both save records refer to the same rift. Keep the live instance.
+                    live.DieAtTotalHours = Math.Max(live.DieAtTotalHours, rift.DieAtTotalHours);
+                    live.Size = rift.Size;
+                    live.Visible = true;
+                    Remember(live);
+                    return true;
+                }
+                int fresh = AllocateRiftId();
+                Forget(rift.RiftId);
+                rift.RiftId = fresh;
+                Remember(rift);
             }
+            rifts.riftsById[rift.RiftId] = rift;
+            return true;
         }
     }
 }
