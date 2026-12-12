@@ -68,7 +68,7 @@ namespace StandResolute
             if (r.ReadInt32() != 1) throw new System.IO.InvalidDataException("Unsupported placed-rift save format.");
             int n = r.ReadInt32();
             const int BytesPerRift = sizeof(int) + sizeof(float) + 5 * sizeof(double);
-            if (n < 0 || n > (ms.Length - ms.Position) / BytesPerRift)
+            if (n < 0 || n > (r.BaseStream.Length - r.BaseStream.Position) / BytesPerRift)
                 throw new System.IO.InvalidDataException("Invalid placed-rift count.");
             for (int i = 0; i < n; i++)
             {

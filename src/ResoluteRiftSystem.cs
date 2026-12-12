@@ -184,23 +184,23 @@ namespace StandResolute
                 if (IsUnstableBeacon(pe.RightHandItemSlot?.Itemstack?.Collectible) || IsUnstableBeacon(pe.LeftHandItemSlot?.Itemstack?.Collectible)) return true;
             }
 
-            int r = (int)Math.Ceiling(cfg.UnstableBeaconRange);
-            if (r <= 0) return false;
-            var center = rift.Pos.AsBlockPos;
-            bool found = false;
-            var ba = sapi.World.BlockAccessor;
-            ba.WalkBlocks(center.AddCopy(-r, -r, -r), center.AddCopy(r, r, r), (block, x, y, z) =>
-            {
-                if (!found && IsUnstableBeacon(block) && InsideBeaconRadius(center, x, y, z, cfg.UnstableBeaconRange)) found = true;
-            }, true);
-            return found;
+            return HasPlacedUnstableBeacon(sapi.World.BlockAccessor, rift.Pos.AsBlockPos, cfg.UnstableBeaconRange);
         }
 
-        internal static bool InsideBeaconRadius(BlockPos center, int x, int y, int z, float radius)
+        internal static bool HasPlacedUnstableBeacon(IBlockAccessor blocks, BlockPos center, float radius)
         {
-            int localY = y % BlockPos.DimensionBoundary;
-            double dx = x - center.X, dy = localY - center.Y, dz = z - center.Z;
-            return dx * dx + dy * dy + dz * dz <= radius * radius;
+            if (radius <= 0 || !float.IsFinite(radius)) return false;
+            int r = (int)Math.Ceiling(radius);
+            var at = center.Copy();
+            for (int x = -r; x <= r; x++)
+            for (int y = -r; y <= r; y++)
+            for (int z = -r; z <= r; z++)
+            {
+                if ((double)x * x + (double)y * y + (double)z * z > (double)radius * radius) continue;
+                at.Set(center.X + x, center.Y + y, center.Z + z);
+                if (blocks.IsValidPos(at) && IsUnstableBeacon(blocks.GetBlock(at))) return true;
+            }
+            return false;
         }
 
         // ---------------------------------------------------------------- players
