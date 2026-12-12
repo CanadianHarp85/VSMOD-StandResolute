@@ -30,11 +30,15 @@ namespace StandResolute
 
             if (IsFilled)
             {
-                if (blockSel == null) return;
+                if (blockSel?.Position == null || blockSel.Face == null) return;
+                var blocks = byEntity.World.BlockAccessor;
+                var target = blockSel.Position.AddCopy(blockSel.Face);
+                if (target.dimension != byEntity.Pos.Dimension || !IsReleaseSite(blocks, blockSel.Position) ||
+                    !IsReleaseSite(blocks, target)) return;
                 // RetroTale owns installation; do not release a Sanzu Rift onto its platform.
-                var clicked = byEntity.World.BlockAccessor.GetBlock(blockSel.Position)?.Code;
+                var clicked = blocks.GetBlock(blockSel.Position)?.Code;
                 if (IsSanzu && clicked?.Domain == "retrotale" && clicked.Path.StartsWith("dynamictransplanar", StringComparison.Ordinal)) return;
-                if (!byEntity.World.Claims.TryAccess(plr, blockSel.Position.AddCopy(blockSel.Face), EnumBlockAccessFlags.BuildOrBreak)) return;
+                if (!byEntity.World.Claims.TryAccess(plr, target, EnumBlockAccessFlags.BuildOrBreak)) return;
                 if (!byEntity.World.Claims.TryAccess(plr, blockSel.Position, EnumBlockAccessFlags.BuildOrBreak)) return;
                 handling = EnumHandHandling.PreventDefault;
                 if (api.Side == EnumAppSide.Server) Release(slot, plr as IServerPlayer, blockSel);
@@ -60,13 +64,25 @@ namespace StandResolute
             if (api.Side == EnumAppSide.Server) Capture(slot, plr as IServerPlayer, rifts, nearest);
         }
 
+        static bool IsReleaseSite(IBlockAccessor blocks, BlockPos site) =>
+            site.Y >= 0 && site.Y < blocks.MapSizeY && blocks.IsValidPos(site) &&
+            blocks.GetChunkAtBlockPos(site) != null;
+
+        static float ReadSize(ItemStack stack, float fallback)
+        {
+            float size = stack.Attributes.GetFloat("riftSize", fallback);
+            return float.IsFinite(size) && size > 0 ? size : fallback;
+        }
+
         Rift FindRift(ModSystemRifts rifts, EntityAgent byEntity)
         {
             if (rifts?.riftsById == null) return null;
             var eye = byEntity.Pos.XYZ.Add(byEntity.LocalEyePos);
             float reach = StandResoluteMod.Config.BottleReachBlocks;
             return rifts.riftsById.Values
-                .Where(r => r.Size > 0 && r.Position != null && r.Position.DistanceTo(eye) <= reach + r.Size / 2)
+                .Where(r => float.IsFinite(r.Size) && r.Size > 0 && r.Position != null &&
+                    r.Position.DistanceTo(eye) <= reach + r.Size / 2 &&
+                    new BlockPos(0).SetAndCorrectDimension(r.Position).dimension == byEntity.Pos.Dimension)
                 .OrderBy(r => r.Position.DistanceTo(eye))
                 .FirstOrDefault();
         }
@@ -77,7 +93,7 @@ namespace StandResolute
             float reach = StandResoluteMod.Config.BottleReachBlocks + 1.3f;
             return api.World.GetEntitiesAround(eye, reach + 2, reach + 2, e => e is EntityResoluteRift && e.Alive)
                 .Cast<EntityResoluteRift>()
-                .Where(r => r.Pos.XYZ.Add(0, 1.6, 0).DistanceTo(eye) <= reach)
+                .Where(r => r.Pos.Dimension == byEntity.Pos.Dimension && r.Pos.XYZ.Add(0, 1.6, 0).DistanceTo(eye) <= reach)
                 .OrderBy(r => r.Pos.XYZ.Add(0, 1.6, 0).DistanceTo(eye))
                 .FirstOrDefault();
         }
@@ -135,7 +151,7 @@ namespace StandResolute
                 var rs = api.ModLoader.GetModSystem<ResoluteRiftSystem>();
                 var abp = blockSel.Position.AddCopy(blockSel.Face);
                 var rpos = new Vec3d(abp.X + 0.5, abp.Y, abp.Z + 0.5);
-                var released = rs?.Spawn(rpos, abp.dimension, 0, slot.Itemstack.Attributes.GetFloat("riftSize", 1f), IsSanzu);
+                var released = rs?.Spawn(rpos, abp.dimension, 0, ReadSize(slot.Itemstack, 1f), IsSanzu);
                 if (released == null) return;
                 var empty = world.GetItem(CodeWithVariant("state", "empty"));
                 slot.Itemstack = empty != null ? new ItemStack(empty) : null;
@@ -144,8 +160,9 @@ namespace StandResolute
                 return;
             }
             var rifts = api.ModLoader.GetModSystem<ModSystemRifts>();
-            if (rifts == null) return;
-            float size = slot.Itemstack.Attributes.GetFloat("riftSize", 3f);
+            var bottles = api.ModLoader.GetModSystem<RiftBottleSystem>();
+            if (rifts == null || bottles == null) return;
+            float size = ReadSize(slot.Itemstack, 3f);
 
             var bp = blockSel.Position.AddCopy(blockSel.Face);
             var pos = new Vec3d(bp.X + 0.5, bp.InternalY + size / 2 + 0.2, bp.Z + 0.5);
@@ -170,7 +187,7 @@ namespace StandResolute
             }
             var rift = new Rift
             {
-                RiftId = rifts.NextRiftId,
+                RiftId = bottles.AllocateRiftId(),
                 Position = pos,
                 Size = size,
                 Visible = true,
@@ -178,7 +195,7 @@ namespace StandResolute
                 DieAtTotalHours = world.Calendar.TotalHours + RiftBottleSystem.KeepAliveHours
             };
             rifts.riftsById[rift.RiftId] = rift;
-            api.ModLoader.GetModSystem<RiftBottleSystem>()?.Remember(rift);
+            bottles.Remember(rift);
             rifts.BroadCastRifts();
 
             var emptyItem = world.GetItem(CodeWithVariant("state", "empty"));
@@ -230,7 +247,7 @@ namespace StandResolute
             base.GetHeldItemInfo(inSlot, dsc, world, withDebugInfo);
             if (IsFilled && !IsResolute)
             {
-                dsc.AppendLine(Lang.Get("standresolute:info-riftsize", inSlot.Itemstack.Attributes.GetFloat("riftSize", 3f)));
+                dsc.AppendLine(Lang.Get("standresolute:info-riftsize", ReadSize(inSlot.Itemstack, IsSanzu ? 1f : 3f)));
             }
         }
 
