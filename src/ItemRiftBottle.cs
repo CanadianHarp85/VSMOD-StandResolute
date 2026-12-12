@@ -110,6 +110,8 @@ namespace StandResolute
             var world = api.World;
             var filledItem = world.GetItem(CodeWithVariant("state", "rift"));
             if (filledItem == null) return;
+            var site = new BlockPos(0).SetAndCorrectDimension(rift.Position);
+            if (!world.Claims.TryAccess(plr, site, EnumBlockAccessFlags.BuildOrBreak)) return;
             rifts.riftsById.Remove(rift.RiftId);
             api.ModLoader.GetModSystem<RiftBottleSystem>()?.Forget(rift.RiftId);
             rifts.BroadCastRifts();
@@ -133,11 +135,12 @@ namespace StandResolute
                 var rs = api.ModLoader.GetModSystem<ResoluteRiftSystem>();
                 var abp = blockSel.Position.AddCopy(blockSel.Face);
                 var rpos = new Vec3d(abp.X + 0.5, abp.Y, abp.Z + 0.5);
-                if (rs?.Spawn(rpos, abp.dimension, 0, slot.Itemstack.Attributes.GetFloat("riftSize", 1f), IsSanzu) == null) return;
+                var released = rs?.Spawn(rpos, abp.dimension, 0, slot.Itemstack.Attributes.GetFloat("riftSize", 1f), IsSanzu);
+                if (released == null) return;
                 var empty = world.GetItem(CodeWithVariant("state", "empty"));
                 slot.Itemstack = empty != null ? new ItemStack(empty) : null;
                 slot.MarkDirty();
-                SpawnSwirl(world, plr.Entity.Pos.XYZ.Add(0, 1.2, 0), rpos.AddCopy(0, 1.6, 0));
+                SpawnSwirl(world, plr.Entity.Pos.XYZ.Add(0, 1.2, 0), released.Pos.XYZ.AddCopy(0, 1.6, 0));
                 return;
             }
             var rifts = api.ModLoader.GetModSystem<ModSystemRifts>();
@@ -170,6 +173,7 @@ namespace StandResolute
                 RiftId = rifts.NextRiftId,
                 Position = pos,
                 Size = size,
+                Visible = true,
                 SpawnedTotalHours = world.Calendar.TotalHours,
                 DieAtTotalHours = world.Calendar.TotalHours + RiftBottleSystem.KeepAliveHours
             };

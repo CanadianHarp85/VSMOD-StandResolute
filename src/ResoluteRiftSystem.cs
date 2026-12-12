@@ -147,8 +147,8 @@ namespace StandResolute
             e.RiftSize = size;
             sapi.World.SpawnEntity(e);
             EntityResoluteRift.Burst(sapi.World, e.Pos.XYZ, sanzu);
-            sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-active"), e.Pos.X, e.Pos.Y, e.Pos.Z, null, false, 48, 1f);
-            sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/deepbell"), e.Pos.X, e.Pos.Y, e.Pos.Z, null, false, 48, 0.5f);
+            sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-active"), e.Pos.X, e.Pos.InternalY, e.Pos.Z, null, false, 48, 1f);
+            sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/deepbell"), e.Pos.X, e.Pos.InternalY, e.Pos.Z, null, false, 48, 0.5f);
             return e;
         }
 
@@ -156,7 +156,7 @@ namespace StandResolute
         {
             if (rift == null || !rift.Alive) return;
             EntityResoluteRift.Burst(sapi.World, rift.Pos.XYZ, rift.IsSanzu);
-            sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-breakdimension"), rift.Pos.X, rift.Pos.Y, rift.Pos.Z, null, false, 48, 1f);
+            sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-breakdimension"), rift.Pos.X, rift.Pos.InternalY, rift.Pos.Z, null, false, 48, 1f);
             rift.Die(EnumDespawnReason.Expire);
         }
 
@@ -184,16 +184,23 @@ namespace StandResolute
                 if (IsUnstableBeacon(pe.RightHandItemSlot?.Itemstack?.Collectible) || IsUnstableBeacon(pe.LeftHandItemSlot?.Itemstack?.Collectible)) return true;
             }
 
-            int r = (int)Math.Ceiling(cfg.UnstableBeaconRange);
-            if (r <= 0) return false;
-            var center = rift.Pos.AsBlockPos;
-            bool found = false;
-            var ba = sapi.World.BlockAccessor;
-            ba.WalkBlocks(center.AddCopy(-r, -r, -r), center.AddCopy(r, r, r), (block, x, y, z) =>
+            return HasPlacedUnstableBeacon(sapi.World.BlockAccessor, rift.Pos.AsBlockPos, cfg.UnstableBeaconRange);
+        }
+
+        internal static bool HasPlacedUnstableBeacon(IBlockAccessor blocks, BlockPos center, float radius)
+        {
+            if (radius <= 0 || !float.IsFinite(radius)) return false;
+            int r = (int)Math.Ceiling(radius);
+            var at = center.Copy();
+            for (int x = -r; x <= r; x++)
+            for (int y = -r; y <= r; y++)
+            for (int z = -r; z <= r; z++)
             {
-                if (!found && IsUnstableBeacon(block)) found = true;
-            }, true);
-            return found;
+                if ((double)x * x + (double)y * y + (double)z * z > (double)radius * radius) continue;
+                at.Set(center.X + x, center.Y + y, center.Z + z);
+                if (blocks.IsValidPos(at) && IsUnstableBeacon(blocks.GetBlock(at))) return true;
+            }
+            return false;
         }
 
         // ---------------------------------------------------------------- players
