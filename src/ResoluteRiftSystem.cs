@@ -147,8 +147,8 @@ namespace StandResolute
             e.RiftSize = size;
             sapi.World.SpawnEntity(e);
             EntityResoluteRift.Burst(sapi.World, e.Pos.XYZ, sanzu);
-            sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-active"), e.Pos.X, e.Pos.Y, e.Pos.Z, null, false, 48, 1f);
-            sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/deepbell"), e.Pos.X, e.Pos.Y, e.Pos.Z, null, false, 48, 0.5f);
+            sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-active"), e.Pos.X, e.Pos.InternalY, e.Pos.Z, null, false, 48, 1f);
+            sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/deepbell"), e.Pos.X, e.Pos.InternalY, e.Pos.Z, null, false, 48, 0.5f);
             return e;
         }
 
@@ -156,7 +156,7 @@ namespace StandResolute
         {
             if (rift == null || !rift.Alive) return;
             EntityResoluteRift.Burst(sapi.World, rift.Pos.XYZ, rift.IsSanzu);
-            sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-breakdimension"), rift.Pos.X, rift.Pos.Y, rift.Pos.Z, null, false, 48, 1f);
+            sapi.World.PlaySoundAt(new AssetLocation("game:sounds/effect/translocate-breakdimension"), rift.Pos.X, rift.Pos.InternalY, rift.Pos.Z, null, false, 48, 1f);
             rift.Die(EnumDespawnReason.Expire);
         }
 
@@ -191,9 +191,16 @@ namespace StandResolute
             var ba = sapi.World.BlockAccessor;
             ba.WalkBlocks(center.AddCopy(-r, -r, -r), center.AddCopy(r, r, r), (block, x, y, z) =>
             {
-                if (!found && IsUnstableBeacon(block)) found = true;
+                if (!found && IsUnstableBeacon(block) && InsideBeaconRadius(center, x, y, z, cfg.UnstableBeaconRange)) found = true;
             }, true);
             return found;
+        }
+
+        internal static bool InsideBeaconRadius(BlockPos center, int x, int y, int z, float radius)
+        {
+            int localY = y % BlockPos.DimensionBoundary;
+            double dx = x - center.X, dy = localY - center.Y, dz = z - center.Z;
+            return dx * dx + dy * dy + dz * dz <= radius * radius;
         }
 
         // ---------------------------------------------------------------- players

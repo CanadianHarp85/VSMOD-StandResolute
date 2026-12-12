@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
+using Vintagestory.API.MathTools;
 using Vintagestory.API.Util;
 using Vintagestory.GameContent;
 
@@ -64,11 +65,14 @@ namespace StandResolute
         {
             var res = new Dictionary<int, Rift>();
             using var r = new System.IO.BinaryReader(new System.IO.MemoryStream(bytes));
-            r.ReadInt32();
+            if (r.ReadInt32() != 1) throw new System.IO.InvalidDataException("Unsupported placed-rift save format.");
             int n = r.ReadInt32();
+            const int BytesPerRift = sizeof(int) + sizeof(float) + 5 * sizeof(double);
+            if (n < 0 || n > (ms.Length - ms.Position) / BytesPerRift)
+                throw new System.IO.InvalidDataException("Invalid placed-rift count.");
             for (int i = 0; i < n; i++)
             {
-                var rift = new Rift { RiftId = r.ReadInt32(), Size = r.ReadSingle() };
+                var rift = new Rift { RiftId = r.ReadInt32(), Size = r.ReadSingle(), Visible = true };
                 rift.Position = new Vintagestory.API.MathTools.Vec3d(r.ReadDouble(), r.ReadDouble(), r.ReadDouble());
                 rift.SpawnedTotalHours = r.ReadDouble(); rift.DieAtTotalHours = r.ReadDouble();
                 res[rift.RiftId] = rift;
@@ -89,7 +93,9 @@ namespace StandResolute
             foreach (var rift in placed.Values)
             {
                 rift.DieAtTotalHours = Math.Max(rift.DieAtTotalHours, now + KeepAliveHours);
-                bool someoneNear = players.Any(p => p.Entity.Pos.HorDistanceTo(rift.Position) < rifts.despawnDistance - 10);
+                int dimension = new BlockPos(0).SetAndCorrectDimension(rift.Position).dimension;
+                bool someoneNear = players.Any(p => p.Entity.Pos.Dimension == dimension &&
+                    p.Entity.Pos.HorDistanceTo(rift.Position) < rifts.despawnDistance - 10);
                 if (!someoneNear) continue;
                 if (!rifts.riftsById.TryGetValue(rift.RiftId, out var live) || live != rift)
                 {
