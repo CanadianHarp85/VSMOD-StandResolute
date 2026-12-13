@@ -38,6 +38,7 @@ namespace StandResolute
         ICoreServerAPI sapi;
         ICoreClientAPI capi;
         ResoluteStormSystem storms;
+        System.Func<BlockPos, bool> inPlayerRegion;
         readonly Dictionary<long, AnimalState> animals = new Dictionary<long, AnimalState>();
         float spawnAccum, beaconAccum;
 
@@ -129,10 +130,22 @@ namespace StandResolute
                 bpos.Y = surface;
                 if (sapi.World.BlockAccessor.GetBlock(bpos, BlockLayersAccess.Fluid).IsLiquid()) continue;
 
+                if (IsNaturalSiteBlocked(new BlockPos(x, surface + 1, z, ppos.Dimension))) continue;
                 var rift = Spawn(new Vec3d(x + 0.5, surface + 1.0, z + 0.5), ppos.Dimension, storms.Data.StormId, 1f);
                 if (rift != null) rifts.Add(rift);
                 return;
             }
+        }
+
+        private bool IsNaturalSiteBlocked(BlockPos site)
+        {
+            if (inPlayerRegion == null)
+            {
+                var regions = sapi.ModLoader.GetModSystem("RustRemover.PlayerRegions");
+                inPlayerRegion = regions?.GetType().GetMethod("BlocksNaturalRift", new[] { typeof(BlockPos) })
+                    ?.CreateDelegate<System.Func<BlockPos, bool>>(regions) ?? (_ => false);
+            }
+            return inPlayerRegion(site);
         }
 
         public EntityResoluteRift Spawn(Vec3d pos, int dimension, int stormId, float size, bool sanzu = false)
