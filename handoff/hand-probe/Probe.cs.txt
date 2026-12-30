@@ -1,0 +1,68 @@
+using System.Reflection;
+using Vintagestory.API.Common; using Vintagestory.API.Common.Entities; using Vintagestory.API.MathTools; using Vintagestory.API.Server; using Vintagestory.GameContent;
+using StandResolute; using Vintagestory.Server;
+public class Fake { public EntityPlayer E; public string Uid; public static List<string> All = new(); public List<string> Said => All.Where(x => x.StartsWith(Uid + "|")).ToList(); }
+public class HandProbe : ModSystem {
+  const BindingFlags F = BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public|BindingFlags.Static;
+  ICoreServerAPI api; object retro; MethodInfo carried;
+  public override double ExecuteOrder() => 5;
+  public override void StartServerSide(ICoreServerAPI s) { api = s; s.Event.ServerRunPhase(EnumServerRunPhase.RunGame, () => s.Event.RegisterCallback(_ => Try(Run), 3000)); }
+  void Try(Action a) { try { a(); } catch (Exception e) { Mod.Logger.Error("HANDPROBE FAIL {0}", e); api.Server.ShutDown(); } }
+  void Need(bool b, string w) { if (!b) throw new Exception(w); Mod.Logger.Notification("HANDPROBE ok: {0}", w); }
+  (IServerPlayer, Fake) Make(string uid, int dim) {
+    var type = api.World.GetEntityType(new AssetLocation("game:player"));
+    var e = (EntityPlayer)api.World.ClassRegistry.CreateEntity(type);
+    e.World = api.World; typeof(Entity).GetField("Api", F)?.SetValue(e, api);
+    e.Pos.SetPos(512000, 120, 512000); e.Pos.Dimension = dim;
+    var lib = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(ServerPlayer)); var data = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(ServerWorldPlayerData));
+    typeof(ServerWorldPlayerData).GetField("PlayerUID", F).SetValue(data, uid); typeof(ServerWorldPlayerData).GetField("Entityplayer", F).SetValue(data, e); typeof(ServerPlayer).GetField("worlddata", F).SetValue(lib, data);
+    return ((IServerPlayer)lib, new Fake { E = e, Uid = uid }); }
+  static bool Catch(ServerPlayer __instance, string message) { Fake.All.Add(__instance.PlayerUID + "|" + message); return false; }
+  void Run() {
+    var hand = api.ModLoader.GetModSystem<HandCarrySystem>();
+    new HarmonyLib.Harmony("hp").Patch(typeof(ServerPlayer).GetMethod("SendMessage"), prefix: new HarmonyLib.HarmonyMethod(typeof(HandProbe).GetMethod("Catch", F)));
+    var (p0, f0) = Make("phys", 0);
+    var phys = new EntityBehaviorPlayerPhysics(f0.E);
+    f0.E.WatchedAttributes.SetInt(HandCarrySystem.CarryAttr, 7);
+    f0.E.Pos.Motion.Set(1, 2, 3); phys.HandleRemotePhysics(.066f, false);
+    Need(f0.E.Pos.Motion.Length() == 0 && f0.E.PositionBeforeFalling.Y == 120, "server physics leave a carried player alone");
+    Need(HarmonyLib.Harmony.GetPatchInfo(typeof(EntityBehaviorPlayerPhysics).GetMethod("SimPhysics")).Prefixes.Count == 1, "client physics patched once");
+    Need(HandCarrySystem.LiftAtTime(3) == 0 && Math.Abs(HandCarrySystem.LiftAtTime(6.6) - 24) < .001, "lift curve");
+    // shape and animations
+    var shape = Shape.TryGet(api, new AssetLocation("standresolute:shapes/entity/handcarry.json"));
+    var byName = shape.CollectAndResolveReferences(api.Logger, "hp"); shape.CacheInvTransforms(); shape.ResolveAndFindJoints(api.Logger, "hp", byName);
+    var an = AnimationUtil.GetAnimator(api, "hp", shape);
+    var act = new Dictionary<string, AnimationMetaData> { ["open"] = new AnimationMetaData{Code="open",Animation="open",BlendMode=EnumAnimationBlendMode.Add}.Init(), ["grab"] = new AnimationMetaData{Code="grab",Animation="grab",AnimationSpeed=1.25f,EaseInSpeed=999,BlendMode=EnumAnimationBlendMode.Add}.Init() };
+    int frames = 0; while (frames < 200 && an.GetAnimationState("grab").AnimProgress < 1) { an.OnFrame(act, 1/60f); frames++; }
+    Need(frames is > 40 and < 56, "fingers close in " + frames/60f + " s"); for (int i=0;i<60;i++) an.OnFrame(act, 1/60f);
+    Need(an.GetAnimationState("grab").AnimProgress == 1, "fingers stay closed");
+    // RetroTale link
+    retro = api.ModLoader.Systems.First(m => m.GetType().Name == "RetroSystem");
+    Need(retro.GetType().GetField("greatHand", F).GetValue(retro) != null, "RetroTale found the hand");
+    carried = retro.GetType().GetMethod("CarriedByHand", F);
+    var asm = retro.GetType().Assembly; var catalog = asm.GetType("RetroTale.DestinationCatalog");
+    object dests = retro.GetType().GetProperty("Destinations", F)?.GetValue(retro) ?? retro.GetType().GetField("Destinations", F)?.GetValue(retro);
+    var reg = retro.GetType().GetField("instanceRegistry", F).GetValue(retro);
+    var instances = (System.Collections.IDictionary)retro.GetType().GetField("instances", F).GetValue(retro);
+    int Dim(string id) {
+      var def = dests.GetType().GetMethod("Get", F).Invoke(dests, [id]);
+      var inst = asm.GetType("RetroTale.DestinationInstance").GetMethod("Create", F).Invoke(null, [def, new BlockPos(512000, 110, 512000, 0), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()]);
+      var link = inst.GetType().GetProperty("Link", F).GetValue(inst); var gid = link.GetType().GetProperty("Id").GetValue(link);
+      instances.Add(gid, inst); reg.GetType().GetMethod("Register", F).Invoke(reg, [inst]); reg.GetType().GetMethod("Prepare", F).Invoke(reg, [inst]);
+      return ((BlockPos)reg.GetType().GetMethod("Endpoint", F).Invoke(reg, [inst])).dimension; }
+    int ever = Dim("evergrowth"), cath = Dim("cathedral-of-eternity"), other = Dim("silent-archive");
+    var reason = asm.GetType("RetroTale.Core.ReturnReason"); object R(string n) => Enum.Parse(reason, n);
+    bool Ask(IServerPlayer p, string r) => (bool)carried.Invoke(retro, [p, R(r)]);
+    var (pa, fa) = Make("padder", ever); Need(!Ask(pa, "Pad"), "leaving by the pad gets no hand");
+    var (po, fo) = Make("other", other); Need(!Ask(po, "Expiry"), "other discs get no hand");
+    var runs = new[] { ("Expiry", ever), ("Instability", cath), ("ForcedClose", ever) }.Select(x => { var (p, f) = Make(x.Item1, x.Item2); return (p, f, x.Item1); }).ToArray();
+    long start = api.World.ElapsedMilliseconds; var done = new Dictionary<string, long>(); long id = 0; int phase = 0;
+    id = api.Event.RegisterGameTickListener(_ => Try(() => {
+      foreach (var (p, f, r) in runs) { if (f.E.Pos.Dimension == 0) continue; bool c = Ask(p, r); if (!c && !done.ContainsKey(r)) done[r] = api.World.ElapsedMilliseconds - start; }
+      if (phase == 0 && done.Count == 3) { phase = 1;
+        foreach (var (p, f, r) in runs) { Need(done[r] is > 6400 and < 7200, r + " held for " + done[r] + " ms"); Need(HandCarrySystem.IsCarried(f.E), "still gripped until moved"); Need(f.Said.Count == 1, "told once: " + f.Said[0]); f.E.Pos.Dimension = 0; }
+        api.Event.RegisterCallback(_ => Try(() => { foreach (var (p, f, r) in runs) Need(!HandCarrySystem.IsCarried(f.E), r + " released after leaving"); Mod.Logger.Notification("HANDPROBE ALL PASS"); api.Server.ShutDown(); }), 1000);
+        api.Event.UnregisterGameTickListener(id); }
+    }), 50);
+  }
+}

@@ -71,5 +71,7 @@ namespace StandResolute
         public bool ValkoyevStareAtThunderlord = true;
         /// <summary>Show the giant golden hand on the horizon when the stability wheel is fully golden.</summary>
         public bool GiantHandEnabled = true;
+        /// <summary>The giant hand carries players out when a Resolute disc (RetroTale) throws them out.</summary>
+        public bool GiantHandCarriesPlayers = true;
     }
 }

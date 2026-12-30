@@ -49,6 +49,8 @@ An empty Enlightened Bottle can capture a Resolute Rift; releasing it opens one 
 
 When your gear is fully golden, a giant golden hand rises on the horizon and slowly circles you like the Thunderlord, with lightning now and then. While it is up, drifters near you burst into flame and Valkoyev kneel.
 
+When a Resolute disc in RetroTale throws you out (its time runs out, a Temporal Field tears it open, or someone closes the link), the hand comes down out of the sky with lightning, closes around you and lifts you out through whatever is overhead. You can't be hurt while it holds you. This needs a RetroTale version with the hand hook. `/gianthand` shows it anywhere and puts you back where you stood. Turn it off with `GiantHandCarriesPlayers` in `standresolute.json`.
+
 When the Thunderlord appears in the sky, Valkoyev that aren't fighting stand still, stare at it and now and then fire a sonic blast at it, in vain.
 
 ## Building

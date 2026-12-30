@@ -1,4 +1,4 @@
-# Builds the standard standalone mod for Vintage Story 1.22.7.
+# Builds the standard standalone mod for Vintage Story 1.22.8.
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 dotnet build -c Release -o out
@@ -8,7 +8,7 @@ Remove-Item -Recurse -Force pkg -ErrorAction SilentlyContinue
 New-Item -ItemType Directory pkg, dist -Force | Out-Null
 Copy-Item -Recurse resources/* pkg/
 Copy-Item out/StandResolute.$version.dll pkg/
-$zip = "dist/StandResolute_m${version}_VS1.22.7.zip"
+$zip = "dist/StandResolute_m${version}_VS1.22.8.zip"
 Remove-Item $zip -ErrorAction SilentlyContinue
 Compress-Archive -Path pkg/* -DestinationPath $zip
 Write-Host "Built $zip"
