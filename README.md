@@ -1,6 +1,6 @@
 # Stand Resolute
 
-A Vintage Story 1.22.x mod. Resolute Storms are the opposite of temporal storms: the sky turns
+A Vintage Story 1.23.0-rc.1 mod. Resolute Storms are the opposite of temporal storms: the sky turns
 gold, rifts cannot open, and winged **Valkoyev** descend to hunt drifters.
 
 ![preview](preview.png)
@@ -55,7 +55,7 @@ When the Thunderlord appears in the sky, Valkoyev that aren't fighting stand sti
 
 ## Building
 
-Requires the .NET 10 SDK and Vintage Story 1.22 installed. Run `./build.ps1`; the zip lands in `dist/`.
+Requires the .NET 10 SDK and Vintage Story 1.23 installed. Run `./build.ps1`; the zip lands in `dist/`.
 Set `VINTAGE_STORY` if the game is not at `%APPDATA%\Vintagestory`.
 `tools/` holds the Python scripts that generated the shapes, textures and entity file.
 

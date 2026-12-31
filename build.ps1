@@ -8,7 +8,7 @@ Remove-Item -Recurse -Force pkg -ErrorAction SilentlyContinue
 New-Item -ItemType Directory pkg, dist -Force | Out-Null
 Copy-Item -Recurse resources/* pkg/
 Copy-Item out/StandResolute.$version.dll pkg/
-$zip = "dist/StandResolute_m${version}_VS1.22.8.zip"
+$zip = "dist/StandResolute_m${version}_VS1.23.0-rc.1.zip"
 Remove-Item $zip -ErrorAction SilentlyContinue
 Compress-Archive -Path pkg/* -DestinationPath $zip
 Write-Host "Built $zip"

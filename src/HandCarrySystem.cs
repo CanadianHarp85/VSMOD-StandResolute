@@ -128,7 +128,7 @@ namespace StandResolute
                     var plr = (IServerPlayer)args.Caller.Player;
                     if (carries.ContainsKey(plr.PlayerUID)) return TextCommandResult.Error("The hand is already here.");
                     var at = plr.Entity.Pos;
-                    var back = new Vec3d(at.X, at.Y, at.Z);
+                    var back = new Vec3d(at.X, at.InternalY, at.Z);
                     if (!HoldForHand(plr)) return TextCommandResult.Error("GiantHandCarriesPlayers is off in standresolute.json.");
                     carries[plr.PlayerUID].PutBack = back;
                     return TextCommandResult.Success("The Great Hand is coming for you.");
